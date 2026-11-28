@@ -117,8 +117,44 @@ void GameSystems::render(sf::RenderWindow& window)
     {
         window.draw(Parameters::foregroundSprite);
     }
+    // Dialogue box
+    if (Parameters::dialogueOpen)
+    {
+        sf::Vector2f centre = window.getView().getCenter();
+        sf::RectangleShape box;
 
+        box.setSize({ 700.f, 120.f });
 
+        box.setPosition(
+            centre.x - 350.f,
+            centre.y + 180.f
+        );
+
+        box.setFillColor(sf::Color(0, 0, 0, 220));
+
+        box.setOutlineColor(
+            sf::Color::White
+        );
+
+        box.setOutlineThickness(2.f);
+
+        window.draw(box);
+
+        sf::Text text;
+
+        text.setFont(Parameters::font);
+        text.setCharacterSize(14);
+        text.setFillColor(sf::Color::White);
+
+        text.setPosition(
+            box.getPosition().x + 20.f,
+            box.getPosition().y + 20.f
+        );
+
+        text.setString(Parameters::dialogueText);
+
+        window.draw(text);
+    }
 }
 
 void loadForestMap()
@@ -566,6 +602,22 @@ int main()
 
         Parameters::showInteract = false;
 
+        float dx =
+            Parameters::player.getPosition().x -
+            Parameters::wizard.getPosition().x;
+
+        float dy =
+            Parameters::player.getPosition().y -
+            Parameters::wizard.getPosition().y;
+
+        float distance =
+            std::sqrt(dx * dx + dy * dy);
+
+        if (distance < 80.f)
+        {
+            Parameters::showInteract = true;
+        }
+
         if (Parameters::player.getGlobalBounds()
             .intersects(Parameters::toForestRect))
         {
@@ -586,6 +638,21 @@ int main()
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
+            // Wizard diaglogue check
+            if (Parameters::currentMap ==
+                Parameters::MapType::Village)
+            {
+                if (Parameters::player.getGlobalBounds()
+                    .intersects(
+                        Parameters::wizard.getGlobalBounds()))
+                {
+                    Parameters::dialogueOpen = true;
+
+                    Parameters::dialogueText =
+                        "You there, intrepid adventurer!";
+                }
+            }
+
             // Village -> Forest
             if (Parameters::currentMap ==
                 Parameters::MapType::Village)
@@ -627,6 +694,11 @@ int main()
                 {
                     loadVillageMap();
                 }
+            }
+            if (Parameters::dialogueOpen &&
+                sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
+            {
+                Parameters::dialogueOpen = false;
             }
         }
 

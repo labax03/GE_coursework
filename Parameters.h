@@ -70,4 +70,7 @@ struct Parameters {
     static sf::Font font;
     static sf::Text interactText;
     static bool showInteract;
+
+    static bool dialogueOpen;
+    static std::string dialogueText;
 };

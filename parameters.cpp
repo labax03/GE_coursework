@@ -31,6 +31,9 @@
     sf::Text Parameters::interactText;
     bool Parameters::showInteract = false;
 
+    bool Parameters::dialogueOpen = false;
+    std::string Parameters::dialogueText = "";
+
     // Foreground
     sf::Texture Parameters::foregroundTexture;
     sf::Sprite Parameters::foregroundSprite;
