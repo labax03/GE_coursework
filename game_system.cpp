@@ -15,6 +15,27 @@ void GameSystems::init() {
     Parameters::backgroundTexture.loadFromFile("Debug/res/Village_map/village_background.png");
     Parameters::foregroundTexture.loadFromFile("Debug/res/Village_map/village_foreground.png");
 
+    if (!Parameters::font.loadFromFile(
+        "Debug/res/font.ttf"))
+    {
+        std::cout << "Font failed to load\n";
+    }
+
+    Parameters::interactText.setFont(
+        Parameters::font);
+
+    Parameters::interactText.setString("E");
+
+    Parameters::interactText.setCharacterSize(20);
+
+    Parameters::interactText.setFillColor(
+        sf::Color::White);
+
+    Parameters::interactText.setOutlineThickness(2.f);
+
+    Parameters::interactText.setOutlineColor(
+        sf::Color::Black);
+
     // Background sprites
     Parameters::backgroundSprite.setTexture(Parameters::backgroundTexture);
     Parameters::foregroundSprite.setTexture(Parameters::foregroundTexture);
@@ -80,14 +101,60 @@ void GameSystems::render(sf::RenderWindow& window)
     // Player
     window.draw(Parameters::player);
 
+    if (Parameters::showInteract)
+    {
+        Parameters::interactText.setPosition(
+            Parameters::player.getPosition().x - 10.f,
+            Parameters::player.getPosition().y - 70.f);
+
+        window.draw(
+            Parameters::interactText);
+    }
+
     // Foreground
     if (Parameters::currentMap !=
         Parameters::MapType::House)
     {
         window.draw(Parameters::foregroundSprite);
     }
+    // Dialogue box
+    if (Parameters::dialogueOpen)
+    {
+        sf::Vector2f centre = window.getView().getCenter();
+        sf::RectangleShape box;
 
+        box.setSize({ 700.f, 120.f });
 
+        box.setPosition(
+            centre.x - 350.f,
+            centre.y + 180.f
+        );
+
+        box.setFillColor(sf::Color(0, 0, 0, 220));
+
+        box.setOutlineColor(
+            sf::Color::White
+        );
+
+        box.setOutlineThickness(2.f);
+
+        window.draw(box);
+
+        sf::Text text;
+
+        text.setFont(Parameters::font);
+        text.setCharacterSize(14);
+        text.setFillColor(sf::Color::White);
+
+        text.setPosition(
+            box.getPosition().x + 20.f,
+            box.getPosition().y + 20.f
+        );
+
+        text.setString(Parameters::dialogueText);
+
+        window.draw(text);
+    }
 }
 
 void loadForestMap()
@@ -533,8 +600,59 @@ int main()
 
         GameSystems::update(dt);
 
+        Parameters::showInteract = false;
+
+        float dx =
+            Parameters::player.getPosition().x -
+            Parameters::wizard.getPosition().x;
+
+        float dy =
+            Parameters::player.getPosition().y -
+            Parameters::wizard.getPosition().y;
+
+        float distance =
+            std::sqrt(dx * dx + dy * dy);
+
+        if (distance < 80.f)
+        {
+            Parameters::showInteract = true;
+        }
+
+        if (Parameters::player.getGlobalBounds()
+            .intersects(Parameters::toForestRect))
+        {
+            Parameters::showInteract = true;
+        }
+
+        if (Parameters::player.getGlobalBounds()
+            .intersects(Parameters::toVillageRect))
+        {
+            Parameters::showInteract = true;
+        }
+
+        if (Parameters::player.getGlobalBounds()
+            .intersects(Parameters::toHouseRect))
+        {
+            Parameters::showInteract = true;
+        }
+
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
+            // Wizard diaglogue check
+            if (Parameters::currentMap ==
+                Parameters::MapType::Village)
+            {
+                if (Parameters::player.getGlobalBounds()
+                    .intersects(
+                        Parameters::wizard.getGlobalBounds()))
+                {
+                    Parameters::dialogueOpen = true;
+
+                    Parameters::dialogueText =
+                        "You there, intrepid adventurer!";
+                }
+            }
+
             // Village -> Forest
             if (Parameters::currentMap ==
                 Parameters::MapType::Village)
@@ -576,6 +694,11 @@ int main()
                 {
                     loadVillageMap();
                 }
+            }
+            if (Parameters::dialogueOpen &&
+                sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
+            {
+                Parameters::dialogueOpen = false;
             }
         }
 
