@@ -415,6 +415,7 @@ void GameSystems::COMBAT() {
 }
 int main()
 {
+    combat TEST;    ///////////// TEST 
     int row = 4; // row 4 contains the idle sprite animations 
 
     sf::RenderWindow window(
@@ -598,12 +599,21 @@ int main()
             {
                 window.close();
             }
+            if (event.type == sf::Event::KeyPressed) {
+                if (event.key.code == sf::Keyboard::T) {
+                    Parameters::STARTCOMBAT = !Parameters::STARTCOMBAT; // TEST FOR COMBAT ENCOUNTERS 
+                }
+            }
         }
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
-
-        GameSystems::update(dt);
+        if (Parameters::STARTCOMBAT == false) {
+            GameSystems::update(dt);
+        }
+        else {
+            TEST.update(dt);
+        }
 
         Parameters::showInteract = false;
 
@@ -640,10 +650,7 @@ int main()
         {
             Parameters::showInteract = true;
         }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::T)) { // TEST FOR COMBAT ENCOUNTERS 
-            combat TEST;
-            TEST.render(window);
-        }
+        
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
@@ -728,8 +735,12 @@ int main()
 
         window.clear();
 
-        GameSystems::render(window);
-
+        if (Parameters::STARTCOMBAT == false) {
+            GameSystems::render(window);
+        }
+        else {
+            TEST.render(window);
+        }
         window.display();
 
         sf::sleep(sf::seconds(Parameters::time_step));

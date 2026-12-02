@@ -24,37 +24,37 @@ sf::FloatRect Player::getPlayerFeetBounds() {
 void Player::update(const float& dt) {
     oldPos = Parameters::player.getPosition();
     row = 4;
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[0])) { // UP
+    if (sf::Keyboard::isKeyPressed(Player::controls[0])) { // UP
         Parameters::player.move(0.f, -3.f);
         row = 3;
     }
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[1])) { // DOWN
+    if (sf::Keyboard::isKeyPressed(Player::controls[1])) { // DOWN
         Parameters::player.move(0.f, 3.f);
         row = 2;
     }
 
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[2])) { // LEFT
+    if (sf::Keyboard::isKeyPressed(Player::controls[2])) { // LEFT
         Parameters::player.move(-3.f, 0.f);
         row = 0;
     }
 
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[3])) { // RIGHT
+    if (sf::Keyboard::isKeyPressed(Player::controls[3])) { // RIGHT
         Parameters::player.move(3.f, 0.f);
         row = 1;
     }
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[4])) { // Dave
+    if (sf::Keyboard::isKeyPressed(Player::controls[4])) { // Dave
         Parameters::player.setTexture(Parameters::davequaviousTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[5])) { // orc
+    if (sf::Keyboard::isKeyPressed(Player::controls[5])) { // orc
         Parameters::player.setTexture(Parameters::orcTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[6])) { // elf
+    if (sf::Keyboard::isKeyPressed(Player::controls[6])) { // elf
         Parameters::player.setTexture(Parameters::elfTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[7])) { // knight
+    if (sf::Keyboard::isKeyPressed(Player::controls[7])) { // knight
         Parameters::player.setTexture(Parameters::knightTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Parameters::controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
+    if (sf::Keyboard::isKeyPressed(Player::controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
         std::cout << "TEST COMAND TO START COMBAT   ";
     }
 

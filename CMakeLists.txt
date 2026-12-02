@@ -26,7 +26,7 @@ add_custom_target(copy_resources ALL
 
 # Main executable
 add_executable(GE_coursework
-    main.cpp
+    
     game_system.cpp
      "Parameters.cpp" "NPC.cpp" "Player.cpp" "combat.cpp" "enemy.cpp")
 
