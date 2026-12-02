@@ -6,6 +6,7 @@
 #include "Parameters.h"
 #include "game_system.h"
 #include "NPC.h"
+#include "combat.h"
 
 /// <summary>/// /// </summary>
 
@@ -408,6 +409,10 @@ void loadVillageMap()
         }
     }
 }
+void GameSystems::COMBAT() {
+
+
+}
 int main()
 {
     int row = 4; // row 4 contains the idle sprite animations 
@@ -634,6 +639,10 @@ int main()
             .intersects(Parameters::toHouseRect))
         {
             Parameters::showInteract = true;
+        }
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::T)) { // TEST FOR COMBAT ENCOUNTERS 
+            combat TEST;
+            TEST.render(window);
         }
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))

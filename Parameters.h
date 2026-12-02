@@ -74,4 +74,11 @@ struct Parameters {
 
     static bool dialogueOpen;
     static std::string dialogueText;
+
+
+    //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
+
+    static bool STARTCOMBAT;
+
+    //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^
 };
