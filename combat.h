@@ -2,27 +2,49 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include "Player.h"
+#include <iostream>
+
 
 class combat {
 public:
 	combat();
 	//combat(const combat& s); // copy constructor //FIX COPY CONSTRUCTOR LATER
-	//combat(std::string filepath); // constructor that takes a sprite
+	combat(sf::RenderWindow& window); // constructor that takes a window
 	virtual ~combat();
-	virtual void update(const float& dt);
-	virtual void render(sf::RenderWindow& window);
+	virtual void update(const float& dt); // the & shows this is a reference so it doesnt make a copy
+	virtual void render();
+	void Attack();
+	void Skills();
+	void Items();
+	void Inspect();
+	void Flee();
+	void handleEvent(const sf::Event& event);
+
 protected:
 	int enemyPartySize = rand();
 	//enemy enemyParty[enemyPartySize]
 	Player enemyParty[1] = {
 		Player("bat.png")
 	};
-	static constexpr sf::Keyboard::Key controls[4] = {
-	sf::Keyboard::W,   // Player UP
-	sf::Keyboard::S,   // Player Down
-	sf::Keyboard::Enter,
-	sf::Keyboard::BackSpace;
-	};
+	sf::CircleShape pointer{5.f, 3};
+	sf::RectangleShape HealthBox;
+	sf::RectangleShape ActBox;
+	sf::RectangleShape EnemyBox;
+	sf::RectangleShape CombatBox;
 
+
+	int pointerPosition = 0;// used for all selection in menus
+	int PointerRange = 4; // used to loop the pointer back to the start if outside of range// range starts at 5 as there are 5 combat options
+	//string menu = "act";
+
+	sf::Text text;
+
+	//TEST
+	sf::RenderWindow& window;
+	sf::Vector2f centre;
+	int pointerX; //
+	int pointerY; // can probably be stored as a tuple 
+
+	
 
 };

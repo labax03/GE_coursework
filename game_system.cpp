@@ -49,6 +49,8 @@ void GameSystems::init() {
     Parameters::davequaviousTexture.setSmooth(false);
     Parameters::orcTexture.setSmooth(false);
 
+
+
     // Create player sprite
     //Parameters::player.setTexture(Parameters::davequaviousTexture);
 
@@ -415,7 +417,7 @@ void GameSystems::COMBAT() {
 }
 int main()
 {
-    combat TEST;    ///////////// TEST 
+    
     int row = 4; // row 4 contains the idle sprite animations 
 
     sf::RenderWindow window(
@@ -441,6 +443,9 @@ int main()
     camera.setSize(1024.f, 576.f);
     camera.setCenter(Parameters::player.getPosition());
     camera.zoom(0.75f);
+
+    window.setView(camera);
+    combat TEST(window);    ///////////// TEST 
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -603,8 +608,13 @@ int main()
                 if (event.key.code == sf::Keyboard::T) {
                     Parameters::STARTCOMBAT = !Parameters::STARTCOMBAT; // TEST FOR COMBAT ENCOUNTERS 
                 }
+                else if (Parameters::STARTCOMBAT) {
+                    TEST.handleEvent(event);
+
+                }
             }
         }
+
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
@@ -739,7 +749,7 @@ int main()
             GameSystems::render(window);
         }
         else {
-            TEST.render(window);
+            TEST.render();
         }
         window.display();
 

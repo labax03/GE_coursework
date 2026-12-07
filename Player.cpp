@@ -11,7 +11,7 @@ Player::Player(const Player& s) : NPC(s) {} // copy constuctor,
 Player::Player(std::string filepath) : NPC(filepath) {}
 
 sf::FloatRect Player::getPlayerFeetBounds() {
-    sf::FloatRect spriteBounds = Parameters::player.getGlobalBounds();
+    sf::FloatRect spriteBounds = getGlobalBounds();
 
     return sf::FloatRect(
         spriteBounds.left + 16.f,      // move inward
@@ -22,56 +22,56 @@ sf::FloatRect Player::getPlayerFeetBounds() {
 }
 
 void Player::update(const float& dt) {
-    oldPos = Parameters::player.getPosition();
+    oldPos = getPosition();
     row = 4;
-    if (sf::Keyboard::isKeyPressed(Player::controls[0])) { // UP
-        Parameters::player.move(0.f, -3.f);
+    if (sf::Keyboard::isKeyPressed(controls[0])) { // UP
+        move(0.f, -3.f);
         row = 3;
     }
-    if (sf::Keyboard::isKeyPressed(Player::controls[1])) { // DOWN
-        Parameters::player.move(0.f, 3.f);
+    if (sf::Keyboard::isKeyPressed(controls[1])) { // DOWN
+        move(0.f, 3.f);
         row = 2;
     }
 
-    if (sf::Keyboard::isKeyPressed(Player::controls[2])) { // LEFT
-        Parameters::player.move(-3.f, 0.f);
+    if (sf::Keyboard::isKeyPressed(controls[2])) { // LEFT
+        move(-3.f, 0.f);
         row = 0;
     }
 
-    if (sf::Keyboard::isKeyPressed(Player::controls[3])) { // RIGHT
-        Parameters::player.move(3.f, 0.f);
+    if (sf::Keyboard::isKeyPressed(controls[3])) { // RIGHT
+        move(3.f, 0.f);
         row = 1;
     }
-    if (sf::Keyboard::isKeyPressed(Player::controls[4])) { // Dave
-        Parameters::player.setTexture(Parameters::davequaviousTexture);
+    if (sf::Keyboard::isKeyPressed(controls[4])) { // Dave
+        setTexture(Parameters::davequaviousTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Player::controls[5])) { // orc
-        Parameters::player.setTexture(Parameters::orcTexture);
+    if (sf::Keyboard::isKeyPressed(controls[5])) { // orc
+        setTexture(Parameters::orcTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Player::controls[6])) { // elf
-        Parameters::player.setTexture(Parameters::elfTexture);
+    if (sf::Keyboard::isKeyPressed(controls[6])) { // elf
+        setTexture(Parameters::elfTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Player::controls[7])) { // knight
-        Parameters::player.setTexture(Parameters::knightTexture);
+    if (sf::Keyboard::isKeyPressed(controls[7])) { // knight
+        setTexture(Parameters::knightTexture);
     }
-    if (sf::Keyboard::isKeyPressed(Player::controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
+    if (sf::Keyboard::isKeyPressed(controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
         std::cout << "TEST COMAND TO START COMBAT   ";
     }
 
     for (const auto& rect : Parameters::collisionRects)
     {
-        if (Player::getPlayerFeetBounds().intersects(rect))
+        if (getPlayerFeetBounds().intersects(rect))
         {
-            Parameters::player.setPosition(oldPos);
+            setPosition(oldPos);
             break;
         }
     }
 
     for (const auto& rect : Parameters::boundaryRects)
     {
-        if (Player::getPlayerFeetBounds().intersects(rect))
+        if (getPlayerFeetBounds().intersects(rect))
         {
-            Parameters::player.setPosition(oldPos);
+            setPosition(oldPos);
             return;
         }
     }
@@ -86,7 +86,7 @@ void Player::update(const float& dt) {
         }
     }
 
-    Parameters::player.setTextureRect(
+    setTextureRect(
         sf::IntRect(
             Parameters::currentFrame * Parameters::FRAME_WIDTH,
             row * Parameters::FRAME_HEIGHT,
