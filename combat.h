@@ -23,8 +23,8 @@ public:
 protected:
 	int enemyPartySize = rand();
 	//enemy enemyParty[enemyPartySize]
-	Player enemyParty[1] = {
-		Player("bat.png")
+	NPC enemyParty[1] = {
+		NPC("bat.png")
 	};
 	sf::CircleShape pointer{5.f, 3};
 	sf::RectangleShape HealthBox;

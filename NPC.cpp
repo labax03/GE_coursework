@@ -16,6 +16,9 @@ NPC::NPC(std::string filepath) : Sprite() {
     }
 	setTexture(spriteSheet);
 	setTextureRect(_sprite);
+    if (filepath == "bat.png") { // must find a more permanent solution when dealing with differently formatted sprite sheets # TO CHANGE
+        row = 0;
+    }
 };
 
 void NPC::update(const float& dt) {

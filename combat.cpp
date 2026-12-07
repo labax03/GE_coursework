@@ -48,7 +48,7 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
 void combat::update(const float& dt) {
     for (int i = 0; i < sizeof(enemyParty) / sizeof(enemyParty[0]); i++) { // size of return size in bytes, import a function that can give you length ### TO CHANGE
         enemyParty[i].setPosition(
-            CombatBox.getPosition().x,   // channge position so its relative to the other boxes 
+            CombatBox.getPosition().x + 100,   // channge position so its relative to the other boxes 
             CombatBox.getPosition().y - 100);
         enemyParty[i].update(dt);
     }
