@@ -3,7 +3,6 @@
 #include "player.h"
 #include "Parameters.h"
 #include <iostream>
-
 // selection could be implmented with hitboxes instead of pointer, may be better if a function call array is not implemneted 
 
 combat::combat(sf::RenderWindow& window) : Menu(window){ // : window(window) initalises the reference 
@@ -29,7 +28,7 @@ combat::combat(sf::RenderWindow& window) : Menu(window){ // : window(window) ini
 //combat::combat() {}
 
 void combat::update(const float& dt) {
-    centre = window.getView().getCenter(); // must be in update otherwise camera center not updated, within render the value is updated every frame 
+    centre = menuView.getCenter(); // must be in update otherwise camera center not updated, within render the value is updated every frame 
 
     for (int i = 0; i < sizeof(enemyParty) / sizeof(enemyParty[0]); i++) { // size of return size in bytes, import a function that can give you length ### TO CHANGE
         enemyParty[i].setScale({ -2.f,2.f });  // a negative scale flips the orientation of the sprite
@@ -41,7 +40,7 @@ void combat::update(const float& dt) {
 
 }
 void combat::render() {
-    window.clear();
+    beginMenuRender();
 
     CombatBox.setPosition(  // position set in render to update camera center attribute, otherwise is remains at the wrong position when combat atytribute initiated
         centre.x - 375.f,
@@ -82,7 +81,7 @@ void combat::render() {
         window.draw(enemyParty[i]);
     }
 
-
+    endMenuRender();
 }
 
 void Attack() {
