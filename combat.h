@@ -38,13 +38,14 @@ protected:
 	//string menu = "act";
 
 	sf::Text text;
+	sf::Text enemyText;
 
 	//TEST
 	sf::RenderWindow& window;
 	sf::Vector2f centre;
 	int pointerX; //
 	int pointerY; // can probably be stored as a tuple 
-	sf::RectangleShape pointerBox; // thw box that the given pointer is bound to 
+	sf::RectangleShape* pointerBox = &ActBox; // thw box that the given pointer is bound to, references cant be changed so we must use a pointer  
 
 	
 

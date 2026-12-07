@@ -10,6 +10,7 @@ NPC::NPC(const NPC& s) : // copy constuctor, creates new NPC using an existing N
 	_sprite(s._sprite) {} // initalises the new NPC with the same sprite 
 
 NPC::NPC(std::string filepath) : Sprite() {
+    name = filepath; // temporary, change names and check if should be protected ## TO REVIEW 
     if (!spriteSheet.loadFromFile(
         "Debug/res/" + filepath + ".png")) // THE PROJECT SHOULD NOT BE SUBMITTED IN DEBUG, ALL FILEPATHS MUST BE CHANGED BEFORE SUBMISSION 
     {
@@ -26,7 +27,30 @@ NPC::NPC(std::string filepath) : Sprite() {
 
     for (int i = 0; getline(EnemyFile, readStats); i++) {
         std::cout << "HELLO ///" + readStats; 
-        //HP = readStats;
+        if (i == 0) { // needs a better implementation that doesnt 
+            HP = std::stoi(readStats);
+        }
+        else if (i == 1) { // needs a better implementation that doesnt 
+            MP = std::stoi(readStats);
+        }
+        else if (i == 2) { // needs a better implementation that doesnt 
+            attributes[0] = std::stoi(readStats);
+        }
+        else if (i == 3) { // needs a better implementation that doesnt 
+            attributes[1] = std::stoi(readStats);
+        }
+        else if (i == 4) { // needs a better implementation that doesnt 
+            attributes[2] = std::stoi(readStats);
+        }
+        else if (i == 5) { // needs a better implementation that doesnt 
+            attributes[3] = std::stoi(readStats);
+        }
+        else if (i == 6) { // needs a better implementation that doesnt 
+            attributes[4] = std::stoi(readStats);
+        }
+        else if (i == 7) { // needs a better implementation that doesnt 
+            attributes[5] = std::stoi(readStats);
+        }
         
         
     }

@@ -33,7 +33,6 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
     pointer.setOutlineThickness(3.f);
     pointer.setOutlineColor(sf::Color::White);
     pointer.setRotation(90.f);
-    pointerBox = ActBox;
 
 
     pointerX = centre.x;
@@ -68,11 +67,11 @@ void combat::render() {
         CombatBox.getPosition().x,
         CombatBox.getPosition().y);
     ActBox.setPosition(
-        HealthBox.getPosition().x + 275.f,
+        HealthBox.getPosition().x + 250.f,
         HealthBox.getPosition().y);
     EnemyBox.setPosition(
-        CombatBox.getPosition().x + 275.f,
-        CombatBox.getPosition().y);
+        ActBox.getPosition().x + 250.f,
+        ActBox.getPosition().y);
 
     window.draw(CombatBox);
     window.draw(HealthBox);
@@ -93,8 +92,8 @@ void combat::render() {
     window.draw(text);
 
     pointer.setPosition(
-        ActBox.getPosition().x + pointerX,   // channge position so its in line # TO CHANGE
-        ActBox.getPosition().y + pointerY
+        pointerBox->getPosition().x + pointerX,   // channge position so its in line # TO CHANGE
+        pointerBox->getPosition().y + pointerY
     );
 
     window.draw(pointer);
@@ -103,22 +102,37 @@ void combat::render() {
         window.draw(enemyParty[i]);
     }
 
+    enemyText.setFont(Parameters::font);
+    enemyText.setCharacterSize(12);
+    enemyText.setFillColor(sf::Color::White);
 
+    enemyText.setPosition(
+        EnemyBox.getPosition().x + 15.f,
+        EnemyBox.getPosition().y + 5.f
+    );
+
+    enemyText.setString(enemyParty[0].name + "\n" + std::to_string(enemyParty[0].HP));
+
+    window.draw(enemyText);
 }
 
-void Attack() {
+void combat::Attack() {
+    pointerBox = &EnemyBox;
+    pointerY = 15;
+    pointerX = 5;
+    PointerRange = 3;
 
 }
-void Skills() {
+void combat::Skills() {
 
 }
-void Items() {
+void combat::Items() {
 
 }
-void Inspect() {
+void combat::Inspect() {
 
 }
-void Flee() {
+void combat::Flee() {
 
 }
 void combat::handleEvent(const sf::Event& event) {
@@ -130,7 +144,7 @@ void combat::handleEvent(const sf::Event& event) {
                 pointerPosition = PointerRange;
 
                 pointerX = pointerX;
-                pointerY = pointerY + (24 * 5);
+                pointerY = pointerY + (24 * (PointerRange+1));
                 /*
                 pointer.setPosition(
                     pointer.getPosition().x,
@@ -148,7 +162,7 @@ void combat::handleEvent(const sf::Event& event) {
             if (pointerPosition > PointerRange) {
                 pointerPosition = 0;
                 pointerX = pointerX;
-                pointerY = pointerY - (24 * 5);
+                pointerY = pointerY - (24 * (PointerRange+1));
                 /*
                 pointer.setPosition(
                     pointer.getPosition().x,
@@ -162,8 +176,18 @@ void combat::handleEvent(const sf::Event& event) {
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::Enter) {
             switch (pointerPosition) { // switch takes pointer position and calls the function associated
-            //case 0:
-                //Attack();
+            case 0:
+                Attack();
+                std::cout << "ATTACK";
+                break;
+            case 1:
+                Skills();
+            case 2:
+                Items();
+            case 3:
+                Inspect();
+            case 4:
+                Flee(); 
             }
         }
     }
