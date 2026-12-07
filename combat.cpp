@@ -38,6 +38,30 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
     pointerX = centre.x;
     pointerY = centre.y;
 
+    for (int i = 0; i < Parameters::Party.size(); i++) {
+        turnOrder.push_back(&Parameters::Party[i]);
+    }
+    for (int i = 0; i < sizeof(enemyParty) / sizeof(enemyParty[0]); i++) {
+        turnOrder.push_back(&enemyParty[i]);
+    }
+
+    for (int i = 0; i < turnOrder.size(); i++) {
+        std::cout << turnOrder[i]->name + " " + std::to_string(turnOrder[i]->attributes[2]);
+    }
+
+    bool sorted = true;
+    int sortPointer = 0;
+    while (sorted == false) {
+        sorted = true;
+        if (turnOrder[sortPointer] < turnOrder[sortPointer + 1]) {
+            std::swap(turnOrder[sortPointer], turnOrder[sortPointer + 1]);
+            sorted = false;
+        }
+        sortPointer++;
+        if (sortPointer == turnOrder.size()-1) {
+            sortPointer = 0;
+        }
+    }
     //turnOrder.push_back(&enemyParty[0]);
     //turnOrder.push_back(&Parameters::DaveParty);
 
@@ -138,11 +162,8 @@ void combat::Attack() {
     PointerRange = 3;
 }
 void combat::Attack(int enemyPosition) {
-    std::cout << "attack test";
     int damage = Parameters::DaveParty.attack();
-    std::cout << damage;
     enemyParty[enemyPosition].HP -= damage;
-    std::cout << enemyParty[enemyPosition].HP;
 }
 void combat::Skills() {
 

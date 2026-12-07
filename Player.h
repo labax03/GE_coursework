@@ -12,7 +12,7 @@ public:
 	virtual void update(const float& dt);
 	sf::FloatRect getPlayerFeetBounds();
 protected:
-	static constexpr sf::Keyboard::Key controls[9] = {
+	static constexpr sf::Keyboard::Key controls[8] = {
 	sf::Keyboard::W,   // Player UP
 	sf::Keyboard::S,   // Player Down
 	sf::Keyboard::A,  // Player Left
@@ -21,7 +21,7 @@ protected:
 	sf::Keyboard::Num2,
 	sf::Keyboard::Num3,
 	sf::Keyboard::Num4,
-	sf::Keyboard::T // DEBUG COMMAND MUST BE DELETED BEFORE SUBMISSION 
+
 	};
 	sf::Vector2f oldPos = getPosition();
 	

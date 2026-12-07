@@ -45,7 +45,6 @@ NPC::NPC(std::string filepath) : Sprite() {
     std::ifstream EnemyFile("Debug/res/" + filepath + ".txt");
 
     for (int i = 0; getline(EnemyFile, readStats); i++) {
-        std::cout << "HELLO ///" + readStats; 
         if (i == 0) { // needs a better implementation that doesnt 
             HP = std::stoi(readStats);
             hasHealth = true;

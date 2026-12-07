@@ -54,9 +54,7 @@ void Player::update(const float& dt) {
     if (sf::Keyboard::isKeyPressed(controls[7])) { // knight
         Parameters::Party.push_back(Parameters::knightParty);
     }
-    if (sf::Keyboard::isKeyPressed(controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
-        std::cout << "TEST COMAND TO START COMBAT   ";
-    }
+
 
     for (const auto& rect : Parameters::collisionRects)
     {
