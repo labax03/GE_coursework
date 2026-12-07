@@ -33,6 +33,7 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
     pointer.setOutlineThickness(3.f);
     pointer.setOutlineColor(sf::Color::White);
     pointer.setRotation(90.f);
+    pointerBox = ActBox;
 
 
     pointerX = centre.x;
@@ -46,13 +47,15 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
 //combat::combat() {}
 
 void combat::update(const float& dt) {
+    centre = window.getView().getCenter(); // must be in update otherwise camera center not updated, within render the value is updated every frame 
+
     for (int i = 0; i < sizeof(enemyParty) / sizeof(enemyParty[0]); i++) { // size of return size in bytes, import a function that can give you length ### TO CHANGE
+        enemyParty[i].setScale({ -2.f,2.f });  // a negative scale flips the orientation of the sprite
         enemyParty[i].setPosition(
-            CombatBox.getPosition().x + 100,   // channge position so its relative to the other boxes 
-            CombatBox.getPosition().y - 100);
+            centre.x + 200,   // channge position so its relative to the other boxes 
+            centre.y - 100);
         enemyParty[i].update(dt);
     }
-    centre = window.getView().getCenter(); // must be in update otherwise camera center not updated, within render the value is updated every frame 
 
 }
 void combat::render() {

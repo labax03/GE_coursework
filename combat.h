@@ -24,7 +24,7 @@ protected:
 	int enemyPartySize = rand();
 	//enemy enemyParty[enemyPartySize]
 	NPC enemyParty[1] = {
-		NPC("bat.png")
+		NPC("bat")
 	};
 	sf::CircleShape pointer{5.f, 3};
 	sf::RectangleShape HealthBox;
@@ -44,6 +44,7 @@ protected:
 	sf::Vector2f centre;
 	int pointerX; //
 	int pointerY; // can probably be stored as a tuple 
+	sf::RectangleShape pointerBox; // thw box that the given pointer is bound to 
 
 	
 
