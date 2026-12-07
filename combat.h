@@ -3,22 +3,22 @@
 #include <string>
 #include "Player.h"
 #include <iostream>
+#include "Menu.h"
 
 
-class combat {
+class combat : public Menu {
 public:
-	combat();
 	//combat(const combat& s); // copy constructor //FIX COPY CONSTRUCTOR LATER
 	combat(sf::RenderWindow& window); // constructor that takes a window
 	virtual ~combat();
-	virtual void update(const float& dt); // the & shows this is a reference so it doesnt make a copy
-	virtual void render();
+	virtual void update(const float& dt) override; // the & shows this is a reference so it doesnt make a copy
+	virtual void render() override;
 	void Attack();
 	void Skills();
 	void Items();
 	void Inspect();
 	void Flee();
-	void handleEvent(const sf::Event& event);
+	void handleEvent(const sf::Event& event) override;
 
 protected:
 	int enemyPartySize = rand();
@@ -26,25 +26,18 @@ protected:
 	NPC enemyParty[1] = {
 		NPC("bat")
 	};
-	sf::CircleShape pointer{5.f, 3};
+	sf::CircleShape pointer;
 	sf::RectangleShape HealthBox;
 	sf::RectangleShape ActBox;
 	sf::RectangleShape EnemyBox;
 	sf::RectangleShape CombatBox;
 
 
-	int pointerPosition = 0;// used for all selection in menus
-	int PointerRange = 4; // used to loop the pointer back to the start if outside of range// range starts at 5 as there are 5 combat options
-	//string menu = "act";
-
 	sf::Text text;
 
 	//TEST
-	sf::RenderWindow& window;
 	sf::Vector2f centre;
-	int pointerX; //
-	int pointerY; // can probably be stored as a tuple 
-	sf::RectangleShape pointerBox; // thw box that the given pointer is bound to 
+	
 
 	
 

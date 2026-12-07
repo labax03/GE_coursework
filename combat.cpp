@@ -6,38 +6,20 @@
 
 // selection could be implmented with hitboxes instead of pointer, may be better if a function call array is not implemneted 
 
-combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) initalises the reference 
+combat::combat(sf::RenderWindow& window) : Menu(window){ // : window(window) initalises the reference 
 
-    CombatBox.setSize({ 750.f, 120.f });
-    CombatBox.setFillColor(sf::Color(0, 0, 0, 220));
-    CombatBox.setOutlineColor(sf::Color::White);
-    CombatBox.setOutlineThickness(2.f);
-
-    HealthBox.setSize({ 250.f, 120.f });
-    HealthBox.setFillColor(sf::Color(0, 0, 0, 220));
-    HealthBox.setOutlineColor(sf::Color::White);
-    HealthBox.setOutlineThickness(2.f);
-
-    ActBox.setSize({ 250.f, 120.f });
-    ActBox.setFillColor(sf::Color(0, 0, 0, 220));
-    ActBox.setOutlineColor(sf::Color::White);
-    ActBox.setOutlineThickness(2.f);
-
-    EnemyBox.setSize({ 250.f, 120.f });
-    EnemyBox.setFillColor(sf::Color(0, 0, 0, 220));
-    EnemyBox.setOutlineColor(sf::Color::White);
-    EnemyBox.setOutlineThickness(2.f);
+    CombatBox = createBox(750.f, 120.f);
+    HealthBox = createBox(250.f, 120.f);
+    ActBox = createBox(250.f, 120.f);
+    EnemyBox = createBox(250.f, 120.f);
 
 
-    pointer.setFillColor(sf::Color::White); // pointer shouldnt be in render as it is moved by the playwe, if in render it will be redrawn in its original position every frame 
-    pointer.setOutlineThickness(3.f);
-    pointer.setOutlineColor(sf::Color::White);
-    pointer.setRotation(90.f);
-    pointerBox = ActBox;
+
+	pointer = createPointer();
+    optionCount = 5; // number of combat options, used to loop the pointer back to the start if outside of range
 
 
-    pointerX = centre.x;
-    pointerY = centre.y;
+	text = createText("Fight\n\nSkills\n\nItems\n\nInspect\n\nFlee", 12);
 
 }
 //combat::combat(const combat& s) : // copy constuctor, creates new NPC using an existing NPC  FIX COPY CONSTRUCTOR LATER 
@@ -78,23 +60,20 @@ void combat::render() {
     window.draw(HealthBox);
     window.draw(ActBox);
     window.draw(EnemyBox);
-    
-    text.setFont(Parameters::font);
-    text.setCharacterSize(12);
-    text.setFillColor(sf::Color::White);
 
     text.setPosition(
         ActBox.getPosition().x + 15.f,
         ActBox.getPosition().y + 5.f
     );
 
-    text.setString("Fight\n\nSkills\n\nItems\n\nInspect\n\nFlee");
 
     window.draw(text);
 
-    pointer.setPosition(
-        ActBox.getPosition().x + pointerX,   // channge position so its in line # TO CHANGE
-        ActBox.getPosition().y + pointerY
+    updatePointerPosition(
+        pointer,
+		ActBox.getPosition().x + 10.f,
+		ActBox.getPosition().y + 8.f,
+        Parameters::font.getLineSpacing(12) * 2.f
     );
 
     window.draw(pointer);
@@ -122,55 +101,21 @@ void Flee() {
 
 }
 void combat::handleEvent(const sf::Event& event) {
-    if (event.type == sf::Event::KeyPressed) {
-        if (event.key.code == sf::Keyboard::W) {
-            pointerPosition--;
-            pointerY -= 24;
-            if (pointerPosition < 0) {
-                pointerPosition = PointerRange;
+    Menu::handleEvent(event);
 
-                pointerX = pointerX;
-                pointerY = pointerY + (24 * 5);
-                /*
-                pointer.setPosition(
-                    pointer.getPosition().x,
-                    pointer.getPosition().y + 24 * 5
-                    //275.f,   // channge position so its relative to the other boxes 
-                    //575.f + 100.f // find a more reliable possition setting rather than eyeballing values ###TO CHANGE
-                );*/
-            }
-        }
-    }
-    if (event.type == sf::Event::KeyPressed) {
-        if (event.key.code == sf::Keyboard::S) {
-            pointerY += 24;
-            pointerPosition++;
-            if (pointerPosition > PointerRange) {
-                pointerPosition = 0;
-                pointerX = pointerX;
-                pointerY = pointerY - (24 * 5);
-                /*
-                pointer.setPosition(
-                    pointer.getPosition().x,
-                    pointer.getPosition().y - 24 * 5
-                    //275.f,   // channge position so its relative to the other boxes 
-                    //575.f
-                );*/
-            }
-        }
-    }
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::Enter) {
-            switch (pointerPosition) { // switch takes pointer position and calls the function associated
-            //case 0:
+            // case 0:
                 //Attack();
+			switch (pointerPosition) { // switch takes pointer position and calls the function associated
             }
         }
     }
+
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::BackSpace) {
+            }
         }
     }
-}
 
 combat::~combat() = default;
