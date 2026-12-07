@@ -19,7 +19,10 @@ struct Parameters {
 	static constexpr int FRAME_WIDTH = 64;
     static constexpr int FRAME_HEIGHT = 64;
 
-    static Player player;
+    static Player DaveParty;
+    static Player elfParty;
+    static Player knightParty;
+    static Player orcParty;
 
     static NPC elf; // sprites will be held a class variable when we switch to object oriented 
     static NPC orc; // 
@@ -67,6 +70,7 @@ struct Parameters {
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
 
     static bool STARTCOMBAT;
+    static std::vector<Player> Party;
 
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^
 };

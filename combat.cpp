@@ -38,6 +38,9 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
     pointerX = centre.x;
     pointerY = centre.y;
 
+    //turnOrder.push_back(&enemyParty[0]);
+    //turnOrder.push_back(&Parameters::DaveParty);
+
 }
 //combat::combat(const combat& s) : // copy constuctor, creates new NPC using an existing NPC  FIX COPY CONSTRUCTOR LATER 
   //  enemyParty(s.enemyParty) {
@@ -48,13 +51,22 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
 void combat::update(const float& dt) {
     centre = window.getView().getCenter(); // must be in update otherwise camera center not updated, within render the value is updated every frame 
 
+    for (int i = 0; i < Parameters::Party.size(); i++) {
+        Parameters::Party[i].setPosition(
+            centre.x - 200 + (i * 35),   // channge position so its relative to the other boxes 
+            centre.y - 100);
+        Parameters::Party[i].update(dt);
+    }
     for (int i = 0; i < sizeof(enemyParty) / sizeof(enemyParty[0]); i++) { // size of return size in bytes, import a function that can give you length ### TO CHANGE
         enemyParty[i].setScale({ -2.f,2.f });  // a negative scale flips the orientation of the sprite
         enemyParty[i].setPosition(
             centre.x + 200,   // channge position so its relative to the other boxes 
             centre.y - 100);
         enemyParty[i].update(dt);
+
     }
+
+
 
 }
 void combat::render() {
@@ -101,6 +113,9 @@ void combat::render() {
     for (int i = 0; i < sizeof(enemyParty) / sizeof(enemyParty[0]); i++) { // size of return size in bytes, import a function that can give you length ### TO CHANGE
         window.draw(enemyParty[i]);
     }
+    for (int i = 0; i < Parameters::Party.size(); i++) { // size of return size in bytes, import a function that can give you length ### TO CHANGE
+        window.draw(Parameters::Party[i]);
+    }
 
     enemyText.setFont(Parameters::font);
     enemyText.setCharacterSize(12);
@@ -124,7 +139,7 @@ void combat::Attack() {
 }
 void combat::Attack(int enemyPosition) {
     std::cout << "attack test";
-    int damage = Parameters::player.attack();
+    int damage = Parameters::DaveParty.attack();
     std::cout << damage;
     enemyParty[enemyPosition].HP -= damage;
     std::cout << enemyParty[enemyPosition].HP;

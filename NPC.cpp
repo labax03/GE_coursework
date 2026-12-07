@@ -7,8 +7,26 @@
 
 NPC::NPC() {}; // default constructor 
 
-NPC::NPC(const NPC& s) : // copy constuctor, creates new NPC using an existing NPC
-	_sprite(s._sprite) {} // initalises the new NPC with the same sprite 
+NPC::NPC(const NPC& s) : // copy constuctor, creates new NPC using an existing NPC, used when adding party members to the party vector 
+    sf::Sprite(s),
+    spriteSheet(s.spriteSheet),
+    _sprite(s._sprite),
+    name(s.name),
+    HP(s.HP),
+    MP(s.MP),
+    experience(s.experience),
+    next_level(s.next_level),
+    level(s.level),
+    currentFrame(s.currentFrame),
+    row(s.row),
+    animationTimer(s.animationTimer),
+    hasHealth(s.hasHealth)
+{
+    for (int i = 0; i < 6; i++) {
+        attributes[i] = s.attributes[i];
+    }
+    setTexture(spriteSheet);
+} // initalises the new NPC with the same sprite 
 
 NPC::NPC(std::string filepath) : Sprite() {
     name = filepath; // temporary, change names and check if should be protected ## TO REVIEW 
@@ -30,6 +48,7 @@ NPC::NPC(std::string filepath) : Sprite() {
         std::cout << "HELLO ///" + readStats; 
         if (i == 0) { // needs a better implementation that doesnt 
             HP = std::stoi(readStats);
+            hasHealth = true;
         }
         else if (i == 1) { // needs a better implementation that doesnt 
             MP = std::stoi(readStats);
@@ -59,6 +78,9 @@ NPC::NPC(std::string filepath) : Sprite() {
 };
 
 void NPC::update(const float& dt) {
+    if (HP <= 0 && hasHealth) { // null is for NPCs who have no assigned health, row 2 is the bats dying animation, should be changed to work for all enemy sprite sheets ## TO CHANGE
+        row = 2;
+    }
     animationTimer += dt;
     if (animationTimer >= Parameters::animationSpeed) {
         animationTimer -= Parameters::animationSpeed;

@@ -29,6 +29,7 @@ class NPC : public sf::Sprite {
 		int currentFrame = 0;
 		int row = 4;
 		float animationTimer = 0.f;
+		bool hasHealth = false;
 
 		
 

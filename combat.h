@@ -3,6 +3,9 @@
 #include <string>
 #include "Player.h"
 #include <iostream>
+#include "NPC.h"
+
+#include <vector>
 
 
 class combat {
@@ -48,6 +51,7 @@ protected:
 	int pointerY; // can probably be stored as a tuple 
 	sf::RectangleShape* pointerBox = &ActBox; // thw box that the given pointer is bound to, references cant be changed so we must use a pointer  
 
+	std::vector<NPC*> turnOrder;
 	
 
 };

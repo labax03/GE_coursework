@@ -43,16 +43,16 @@ void Player::update(const float& dt) {
         row = 1;
     }
     if (sf::Keyboard::isKeyPressed(controls[4])) { // Dave
-        setTexture(Parameters::davequaviousTexture);
+        Parameters::Party.push_back(Parameters::DaveParty);
     }
     if (sf::Keyboard::isKeyPressed(controls[5])) { // orc
-        setTexture(Parameters::orcTexture);
+        Parameters::Party.push_back(Parameters::orcParty);
     }
     if (sf::Keyboard::isKeyPressed(controls[6])) { // elf
-        setTexture(Parameters::elfTexture);
+        Parameters::Party.push_back(Parameters::elfParty);
     }
     if (sf::Keyboard::isKeyPressed(controls[7])) { // knight
-        setTexture(Parameters::knightTexture);
+        Parameters::Party.push_back(Parameters::knightParty);
     }
     if (sf::Keyboard::isKeyPressed(controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
         std::cout << "TEST COMAND TO START COMBAT   ";

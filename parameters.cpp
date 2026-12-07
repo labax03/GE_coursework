@@ -4,7 +4,10 @@
 #include <tmxlite/ObjectGroup.hpp>
 #include "parameters.h"
 
-    Player Parameters::player("davequavious");
+    Player Parameters::DaveParty("davequavious");
+    Player Parameters::knightParty("knight");
+    Player Parameters::orcParty("orc");
+    Player Parameters::elfParty("elf");
     //sf::Sprite Parameters::player;
 
     NPC Parameters::elf("elf"); 
@@ -51,4 +54,7 @@
 
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
     bool Parameters::STARTCOMBAT = false;
+    std::vector<Player> Parameters::Party = {Parameters::DaveParty};
+    
+
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^
