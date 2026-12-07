@@ -4,6 +4,7 @@
 #include <fstream>
 #include "parameters.h"
 
+
 NPC::NPC() {}; // default constructor 
 
 NPC::NPC(const NPC& s) : // copy constuctor, creates new NPC using an existing NPC
@@ -76,5 +77,11 @@ void NPC::update(const float& dt) {
         )
     );
 }
+
+int NPC::attack() { // function that uses entities stats to calculate damage
+    int damage = 10 + attributes[0] + rand() % 10; //damage calc fucntion, base damage + STR modifier + random varience 
+    // needs expanding but works for now ## TO CHANGE 
+    return damage;
+} 
 
 NPC::~NPC() = default;

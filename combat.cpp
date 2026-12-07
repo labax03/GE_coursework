@@ -121,7 +121,13 @@ void combat::Attack() {
     pointerY = 15;
     pointerX = 5;
     PointerRange = 3;
-
+}
+void combat::Attack(int enemyPosition) {
+    std::cout << "attack test";
+    int damage = Parameters::player.attack();
+    std::cout << damage;
+    enemyParty[enemyPosition].HP -= damage;
+    std::cout << enemyParty[enemyPosition].HP;
 }
 void combat::Skills() {
 
@@ -175,19 +181,23 @@ void combat::handleEvent(const sf::Event& event) {
     }
     if (event.type == sf::Event::KeyPressed) {
         if (event.key.code == sf::Keyboard::Enter) {
-            switch (pointerPosition) { // switch takes pointer position and calls the function associated
-            case 0:
-                Attack();
-                std::cout << "ATTACK";
-                break;
-            case 1:
-                Skills();
-            case 2:
-                Items();
-            case 3:
-                Inspect();
-            case 4:
-                Flee(); 
+            if (PointerRange == 4) {
+                switch (pointerPosition) { // switch takes pointer position and calls the function associated
+                case 0:
+                    Attack();
+                case 1:
+                    Skills();
+                case 2:
+                    Items();
+                case 3:
+                    Inspect();
+                case 4:
+                    Flee();
+                }
+            }
+            else {
+                Attack(pointerPosition);
+                
             }
         }
     }

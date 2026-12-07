@@ -9,6 +9,7 @@ class NPC : public sf::Sprite {
 		NPC(std::string filepath); // constructor that takes a sprite
 		virtual ~NPC();
 		virtual void update(const float& dt);
+		int attack();
 
 		// stats only neccecary for players and enemies 
 		std::string name;

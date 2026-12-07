@@ -14,6 +14,7 @@ public:
 	virtual void update(const float& dt); // the & shows this is a reference so it doesnt make a copy
 	virtual void render();
 	void Attack();
+	void Attack(int enemyPosition);
 	void Skills();
 	void Items();
 	void Inspect();
