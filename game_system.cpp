@@ -7,6 +7,7 @@
 #include "game_system.h"
 #include "NPC.h"
 #include "combat.h"
+#include "PauseMenu.h"
 
 /// <summary>/// /// </summary>
 
@@ -446,6 +447,8 @@ int main()
 
     window.setView(camera);
     combat TEST(window);    ///////////// TEST 
+	PauseMenu pauseMenu(window);  // Create PauseMenu instance
+	bool isPaused = false;  // Flag to track pause state
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -605,7 +608,14 @@ int main()
                 window.close();
             }
             if (event.type == sf::Event::KeyPressed) {
-                if (event.key.code == sf::Keyboard::T) {
+				if (event.key.code == sf::Keyboard::P && !Parameters::STARTCOMBAT) {
+					isPaused = !isPaused;  // Toggle pause state
+				}
+                else if (isPaused) {
+                    pauseMenu.handleEvent(event);
+                }
+
+                else if (event.key.code == sf::Keyboard::T) {
                     Parameters::STARTCOMBAT = !Parameters::STARTCOMBAT; // TEST FOR COMBAT ENCOUNTERS 
                 }
                 else if (Parameters::STARTCOMBAT) {
@@ -618,8 +628,12 @@ int main()
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
-        if (Parameters::STARTCOMBAT == false) {
-            GameSystems::update(dt);
+		//Ensures combat menu cannot be opened while paused and vice versa
+        if (isPaused) {
+			pauseMenu.update(dt);
+		}
+		else if (Parameters::STARTCOMBAT == false) {
+			GameSystems::update(dt);
         }
         else {
             TEST.update(dt);
@@ -751,6 +765,11 @@ int main()
         else {
             TEST.render();
         }
+
+		if (isPaused) {
+			pauseMenu.render();
+		}
+
         window.display();
 
         sf::sleep(sf::seconds(Parameters::time_step));

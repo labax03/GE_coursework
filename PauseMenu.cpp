@@ -3,8 +3,8 @@
 
 PauseMenu::PauseMenu(sf::RenderWindow& window) : Menu(window) {
 	mainBox = createBox(960.f, 520.f);
-	optionsBox = createBox(220.f, 480.f);
-	contextBox = createBox(680.f, 480.f);
+	optionsBox = createBox(280.f, 480.f);
+	contextBox = createBox(620.f, 480.f);
 
 	title = createText("Menu", 24);
 	options = createText("Party\n\nItems\n\nSave Slots\n\nSettings\n\nExit", 20);
@@ -24,12 +24,12 @@ void PauseMenu::render() {
 	//Position menu boxes
 	mainBox.setPosition(32.f, 28.f);
 	optionsBox.setPosition(52.f, 48.f);
-	contextBox.setPosition(292.f, 48.f);
+	contextBox.setPosition(352.f, 48.f);
 
 	//Position text
 	title.setPosition(72.f, 68.f);
 	options.setPosition(82.f, 128.f);
-	context.setPosition(312.f, 68.f);
+	context.setPosition(373.f, 68.f);
 
 	//Draw menu boxes
 	window.draw(mainBox);
