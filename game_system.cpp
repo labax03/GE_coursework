@@ -418,7 +418,7 @@ void GameSystems::COMBAT() {
 }
 int main()
 {
-    
+
     int row = 4; // row 4 contains the idle sprite animations 
 
     sf::RenderWindow window(
@@ -447,8 +447,8 @@ int main()
 
     window.setView(camera);
     combat TEST(window);    ///////////// TEST 
-	PauseMenu pauseMenu(window);  // Create PauseMenu instance
-	bool isPaused = false;  // Flag to track pause state
+    PauseMenu pauseMenu(window);  // Create PauseMenu instance
+    bool isPaused = false;  // Flag to track pause state
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -608,9 +608,9 @@ int main()
                 window.close();
             }
             if (event.type == sf::Event::KeyPressed) {
-				if (event.key.code == sf::Keyboard::P && !Parameters::STARTCOMBAT) {
-					isPaused = !isPaused;  // Toggle pause state
-				}
+                if (event.key.code == sf::Keyboard::P && !Parameters::STARTCOMBAT) {
+                    isPaused = !isPaused;  // Toggle pause state
+                }
                 else if (isPaused) {
                     pauseMenu.handleEvent(event);
                 }
@@ -628,12 +628,12 @@ int main()
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
-		//Ensures combat menu cannot be opened while paused and vice versa
+        //Update game systems based on pause state
         if (isPaused) {
-			pauseMenu.update(dt);
-		}
-		else if (Parameters::STARTCOMBAT == false) {
-			GameSystems::update(dt);
+            pauseMenu.update(dt);
+        }
+        else if (Parameters::STARTCOMBAT == false) {
+            GameSystems::update(dt);
         }
         else {
             TEST.update(dt);
@@ -674,9 +674,9 @@ int main()
         {
             Parameters::showInteract = true;
         }
-        
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))
+
+        if (!isPaused && sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
             // Wizard diaglogue check
             if (Parameters::currentMap ==
@@ -766,9 +766,9 @@ int main()
             TEST.render();
         }
 
-		if (isPaused) {
-			pauseMenu.render();
-		}
+        if (isPaused) {
+            pauseMenu.render();
+        }
 
         window.display();
 

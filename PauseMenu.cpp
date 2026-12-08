@@ -7,7 +7,7 @@ PauseMenu::PauseMenu(sf::RenderWindow& window) : Menu(window) {
 	contextBox = createBox(620.f, 480.f);
 
 	title = createText("Menu", 24);
-	options = createText("Party\n\nItems\n\nSave Slots\n\nSettings\n\nExit", 20);
+	options = createText("Party\n\nItems\n\nSave Slots\n\nSettings\n\nQuit", 20);
 	context = createText("Party Stats", 24);
 
 	pointer = createPointer();
@@ -15,6 +15,23 @@ PauseMenu::PauseMenu(sf::RenderWindow& window) : Menu(window) {
 }
 
 void PauseMenu::update(const float& dt) {
+	switch (pointerPosition) {
+	case 0:
+		context.setString("Party Stats");
+		break;
+	case 1:
+		context.setString("Items");
+		break;
+	case 2:
+		context.setString("Save Slots");
+		break;
+	case 3:
+		context.setString("Settings");
+		break;
+	case 4:
+		context.setString("Quit to Title Screen");
+		break;
+	}
 
 }
 
