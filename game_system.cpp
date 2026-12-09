@@ -623,6 +623,12 @@ int main()
             if (isTitleScreen)
             {
                 titleMenu.handleEvent(event);
+
+				//Enter gameplay if player has selected new game or load game
+				if (titleMenu.shouldStartGame())
+				{
+					isTitleScreen = false;
+				}
 				continue; // Skip the rest of the loop if title screen is active
             }
 

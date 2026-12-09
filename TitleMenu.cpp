@@ -66,8 +66,8 @@ void TitleMenu::handleEvent(const sf::Event& event)
 		switch (pointerPosition)
 		{
 		case 0:
-			//Start a new game 
-			//to be implemented
+			//Request to start a new game
+			startGame = true; //temp variable until save system is implemented
 			break;
 
 		case 1:
@@ -81,4 +81,10 @@ void TitleMenu::handleEvent(const sf::Event& event)
 			break;
 		}
 	}
+}
+
+//return whether the player has selected to start a new game
+bool TitleMenu::shouldStartGame() const // temp function until saves are implemented
+{
+	return startGame;
 }

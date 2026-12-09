@@ -11,6 +11,10 @@ public:
 	void render() override;
 	void handleEvent(const sf::Event& event) override;
 
+	//Check whether the player has selected a menu option
+	bool shouldStartGame() const; // temp function until saves are implemented
+
+
 private:
 	//Game title and menu options
 	sf::Text titleText;
@@ -21,4 +25,7 @@ private:
 
 	// Pointer to indicate the currently selected menu option
 	sf::CircleShape pointer;
+
+	//Track whether player as selected load save option
+	bool startGame = false; // temp variable until saves are implemented
 };
