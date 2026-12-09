@@ -28,7 +28,7 @@ add_custom_target(copy_resources ALL
 add_executable(GE_coursework
     
     game_system.cpp
-     "Parameters.cpp" "NPC.cpp" "Player.cpp" "combat.cpp" "enemy.cpp" "Menu.cpp" "PauseMenu.cpp")
+     "Parameters.cpp" "NPC.cpp" "Player.cpp" "combat.cpp" "enemy.cpp" "Menu.cpp" "PauseMenu.cpp" "TitleMenu.cpp")
 
 target_include_directories(GE_coursework PRIVATE
     ${SFML_INCS}

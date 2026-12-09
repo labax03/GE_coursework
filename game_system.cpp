@@ -8,6 +8,7 @@
 #include "NPC.h"
 #include "combat.h"
 #include "PauseMenu.h"
+#include "TitleMenu.h"
 
 /// <summary>/// /// </summary>
 
@@ -479,6 +480,12 @@ int main()
     PauseMenu pauseMenu(window);  // Create PauseMenu instance
     bool isPaused = false;  // Flag to track pause state
 
+	//Create title menu instance
+	TitleMenu titleMenu(window);
+
+    //Check whether title screen is active
+	bool isTitleScreen = true;
+
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
     {
@@ -612,6 +619,13 @@ int main()
             {
                 window.close();
             }
+
+            if (isTitleScreen)
+            {
+                titleMenu.handleEvent(event);
+				continue; // Skip the rest of the loop if title screen is active
+            }
+
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
             {
                 window.close();
@@ -637,6 +651,19 @@ int main()
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
+
+		//Update and render if title menu if active
+        if (isTitleScreen) 
+        {
+            titleMenu.update(dt);
+
+            window.clear();
+            titleMenu.render();
+            window.display();
+
+			continue; // Skip the rest of the loop if title screen is active
+        }
+
         //Update game systems based on pause state
         if (isPaused) {
             pauseMenu.update(dt);
