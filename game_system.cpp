@@ -738,7 +738,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     {
         if (!dialogue.loadFromFile(
             "Debug/res/dialogue/fairy_dialogue.txt",
-            "Fairy"))
+            "Eliza Tinkletoes"))
         {
             return false;
         }
@@ -758,7 +758,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
 
             dialogue.replaceLine(
                 0,
-                "Fairy",
+                "Eliza Tinkletoes",
                 "Have you given the antidote to the patient yet?"
             );
         }
@@ -769,7 +769,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     {
         if (!dialogue.loadFromFile(
             "Debug/res/dialogue/knight_dialogue.txt",
-            "Dark Elf"))
+            "Sir S. Biznus"))
         {
             return false;
         }
@@ -793,7 +793,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
 
             dialogue.replaceLine(
                 0,
-                "Dark Elf",
+                "Siri S. Biznus",
                 "Are you ready to prove yourself?"
             );
         }
@@ -1268,22 +1268,33 @@ int main()
             Parameters::showInteract = true;
         }
 
-        if (Parameters::player.getGlobalBounds()
-            .intersects(Parameters::toForestRect))
+        switch (Parameters::currentMap)
         {
-            Parameters::showInteract = true;
-        }
+        case Parameters::MapType::Village:
 
-        if (Parameters::player.getGlobalBounds()
-            .intersects(Parameters::toVillageRect))
-        {
-            Parameters::showInteract = true;
-        }
+            if (Parameters::player.getGlobalBounds()
+                .intersects(Parameters::toForestRect) ||
+                Parameters::player.getGlobalBounds()
+                .intersects(Parameters::toHouseRect))
+            {
+                Parameters::showInteract = true;
+            }
 
-        if (Parameters::player.getGlobalBounds()
-            .intersects(Parameters::toHouseRect))
-        {
-            Parameters::showInteract = true;
+            break;
+
+        case Parameters::MapType::Forest:
+        case Parameters::MapType::House:
+
+            if (Parameters::player.getGlobalBounds()
+                .intersects(Parameters::toVillageRect))
+            {
+                Parameters::showInteract = true;
+            }
+
+            break;
+
+        default:
+            break;
         }
 
 
@@ -1346,11 +1357,6 @@ int main()
                     {
                         loadVillageMap();
                     }
-                }
-                if (Parameters::dialogueOpen &&
-                    sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
-                {
-                    Parameters::dialogueOpen = false;
                 }
             }
         }
