@@ -46,11 +46,36 @@ void GameSystems::init() {
     Parameters::backgroundSprite.setPosition(0.f, 0.f);
     Parameters::foregroundSprite.setPosition(0.f, 0.f);
 
-    // Optional: smoother scaling
+    // Copy the existing character textures
+    if (Parameters::player.getTexture())
+    {
+        Parameters::davequaviousTexture =
+            *Parameters::player.getTexture();
+    }
+
+    if (Parameters::orc.getTexture())
+    {
+        Parameters::orcTexture =
+            *Parameters::orc.getTexture();
+    }
+
+    if (Parameters::elf.getTexture())
+    {
+        Parameters::elfTexture =
+            *Parameters::elf.getTexture();
+    }
+
+    if (Parameters::knight.getTexture())
+    {
+        Parameters::knightTexture =
+            *Parameters::knight.getTexture();
+    }
+
+    // Keep pixel art sharp
     Parameters::davequaviousTexture.setSmooth(false);
     Parameters::orcTexture.setSmooth(false);
-
-
+    Parameters::elfTexture.setSmooth(false);
+    Parameters::knightTexture.setSmooth(false);
 
     // Create player sprite
     //Parameters::player.setTexture(Parameters::davequaviousTexture);
@@ -476,10 +501,10 @@ int main()
 
     window.setView(camera);
     combat TEST(window);    ///////////// TEST 
-    PauseMenu pauseMenu(window);  // Create PauseMenu instance
 
-	//Create title menu instance
-	TitleMenu titleMenu(window);
+    TitleMenu titleMenu(window);
+    PauseMenu pauseMenu(window);
+    CharacterMenu characterMenu(window);
 
 
     // move player to PlayerSpawn object
@@ -625,16 +650,26 @@ int main()
                 if (titleMenu.shouldStartGame())
                 {
                     titleMenu.reset();
+                    characterMenu.reset();
 
                     Parameters::gameState =
-                        Parameters::GameState::Exploration;
+                    Parameters::GameState::CharacterSelection;
                 }
 				continue; // Skip the rest of the loop if title screen is active
+            }
+
+            if (Parameters::gameState ==
+                Parameters::GameState::CharacterSelection)
+            {
+                characterMenu.handleEvent(event);
+                continue;
             }
 
             if (event.type == sf::Event::KeyPressed &&
                 event.key.code == sf::Keyboard::Escape &&
                 !Parameters::STARTCOMBAT)
+
+
             {
                 if (Parameters::gameState ==
                     Parameters::GameState::Pause)
@@ -697,6 +732,18 @@ int main()
             window.display();
 
 			continue; // Skip the rest of the loop if title screen is active
+        }
+
+        if (Parameters::gameState ==
+            Parameters::GameState::CharacterSelection)
+        {
+            characterMenu.update(dt);
+
+            window.clear();
+            characterMenu.render();
+            window.display();
+
+            continue;
         }
 
         //Update game systems based on pause state

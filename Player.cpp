@@ -42,18 +42,7 @@ void Player::update(const float& dt) {
         move(3.f, 0.f);
         row = 1;
     }
-    if (sf::Keyboard::isKeyPressed(controls[4])) { // Dave
-        setTexture(Parameters::davequaviousTexture);
-    }
-    if (sf::Keyboard::isKeyPressed(controls[5])) { // orc
-        setTexture(Parameters::orcTexture);
-    }
-    if (sf::Keyboard::isKeyPressed(controls[6])) { // elf
-        setTexture(Parameters::elfTexture);
-    }
-    if (sf::Keyboard::isKeyPressed(controls[7])) { // knight
-        setTexture(Parameters::knightTexture);
-    }
+
     if (sf::Keyboard::isKeyPressed(controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
         std::cout << "TEST COMAND TO START COMBAT   ";
     }
@@ -97,3 +86,28 @@ void Player::update(const float& dt) {
 }
 
 Player::~Player() = default;
+
+void Player::selectCharacter(int character)
+{
+    switch (character)
+    {
+    case 0:
+        setTexture(Parameters::orcTexture);
+        break;
+
+    case 1:
+        setTexture(Parameters::davequaviousTexture);
+        break;
+
+    case 2:
+        setTexture(Parameters::elfTexture);
+        break;
+
+    case 3:
+        setTexture(Parameters::knightTexture);
+        break;
+
+    default:
+        return;
+    }
+}

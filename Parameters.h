@@ -26,6 +26,16 @@ struct Parameters {
         Settings
     };
 
+    enum class Hero
+    {
+        Tank,
+        Engineer,
+        Mage,
+        Knight
+    };
+
+    static Hero selectedHero;
+
     static GameState gameState;
 
     static MapType currentMap;

@@ -52,6 +52,9 @@
     Parameters::GameState Parameters::gameState =
     Parameters::GameState::Title;
 
+    Parameters::Hero Parameters::selectedHero =
+    Parameters::Hero::Engineer;
+
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
     bool Parameters::STARTCOMBAT = false;
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^

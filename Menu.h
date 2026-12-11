@@ -80,3 +80,32 @@ protected:
 
     sf::CircleShape pointer;
 };
+
+// CHARACTER SELECTION MENU
+
+class CharacterMenu : public Menu
+{
+public:
+    CharacterMenu(sf::RenderWindow& window);
+
+    void update(const float& dt) override;
+    void render() override;
+    void handleEvent(const sf::Event& event) override;
+
+    void reset();
+
+private:
+    sf::RectangleShape mainBox;
+    sf::RectangleShape optionsBox;
+    sf::RectangleShape contextBox;
+
+    sf::Text title;
+    sf::Text options;
+    sf::Text characterName;
+    sf::Text description;
+
+    sf::Sprite characterSprite;
+    float previewAnimationTimer = 0.f;
+    int previewFrame = 0;
+    sf::CircleShape pointer;
+};

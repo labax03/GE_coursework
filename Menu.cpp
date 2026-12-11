@@ -1,3 +1,4 @@
+#include <iostream>
 #include "Menu.h"
 #include "Parameters.h"
 
@@ -295,4 +296,208 @@ void PauseMenu::render() {
 	window.draw(pointer);
 
 	endMenuRender();
+}
+
+// CHARACTER SELECTION MENU
+
+CharacterMenu::CharacterMenu(sf::RenderWindow& window)
+	: Menu(window)
+{
+	mainBox = createBox(960.f, 520.f);
+	optionsBox = createBox(360.f, 400.f);
+	contextBox = createBox(520.f, 400.f);
+
+	title = createText("Select Your Hero", 32);
+
+	options = createText(
+		"Skoch Onderox\n\n"
+		"Davequavious Buckfast\n\n"
+		"Fairy\n\n"
+		"Dark Elf", 14
+	);
+
+	characterName = createText("Skoch Onderox", 20);
+	description = createText("", 20);
+
+	pointer = createPointer();
+
+	optionCount = 4;
+	pointerPosition = 0;
+
+	characterSprite.setScale(3.f, 3.f);
+
+	std::cout << "Orc texture: "
+		<< Parameters::orcTexture.getSize().x << " x "
+		<< Parameters::orcTexture.getSize().y << std::endl;
+
+	std::cout << "Engineer texture: "
+		<< Parameters::davequaviousTexture.getSize().x << " x "
+		<< Parameters::davequaviousTexture.getSize().y << std::endl;
+
+	std::cout << "Fairy texture: "
+		<< Parameters::elfTexture.getSize().x << " x "
+		<< Parameters::elfTexture.getSize().y << std::endl;
+
+	std::cout << "Knight texture: "
+		<< Parameters::knightTexture.getSize().x << " x "
+		<< Parameters::knightTexture.getSize().y << std::endl;
+}
+
+void CharacterMenu::update(const float& dt)
+{
+	switch (pointerPosition)
+	{
+	case 0:
+		characterName.setString("Skoch Onderox");
+		description.setString(
+			"Class: Tank\n\n"
+			// stats
+		);
+		characterSprite.setTexture(Parameters::orcTexture);
+		break;
+
+	case 1:
+		characterName.setString("Davequavious Buckfast");
+		description.setString(
+			"Class: Engineer\n\n"
+			// stats
+		);
+		characterSprite.setTexture(Parameters::davequaviousTexture);
+		break;
+
+	case 2:
+		characterName.setString("Fairy");
+		description.setString(
+			"Class: Mage\n\n"
+			// stats
+		);
+		characterSprite.setTexture(Parameters::elfTexture);
+		break;
+
+	case 3:
+		characterName.setString("Dark Elf");
+		description.setString(
+			"Class: Knight\n\n"
+			//stats
+		);
+		characterSprite.setTexture(Parameters::knightTexture);
+		break;
+	}
+
+	// Update character preview animation
+	previewAnimationTimer += dt;
+
+	while (previewAnimationTimer >= Parameters::animationSpeed)
+	{
+		previewAnimationTimer -= Parameters::animationSpeed;
+
+		previewFrame++;
+
+		if (previewFrame >= 4)
+		{
+			previewFrame = 0;
+		}
+	}
+
+	// Display the current idle animation frame
+	characterSprite.setTextureRect(
+		sf::IntRect(
+			previewFrame * Parameters::FRAME_WIDTH,
+			4 * Parameters::FRAME_HEIGHT,
+			Parameters::FRAME_WIDTH,
+			Parameters::FRAME_HEIGHT
+		)
+	);
+}
+void CharacterMenu::render()
+{
+	beginMenuRender();
+
+	// Position menu boxes
+	mainBox.setPosition(32.f, 28.f);
+	optionsBox.setPosition(52.f, 110.f);
+	contextBox.setPosition(432.f, 110.f);
+
+	// Position text
+	title.setPosition(52.f, 48.f);
+	options.setPosition(82.f, 140.f);
+	characterName.setPosition(452.f, 130.f);
+	description.setPosition(452.f, 390.f);
+
+	// Position character sprite
+	characterSprite.setPosition(590.f, 185.f);
+
+	// Draw menu boxes
+	window.draw(mainBox);
+	window.draw(optionsBox);
+	window.draw(contextBox);
+
+	// Draw text
+	window.draw(title);
+	window.draw(options);
+	window.draw(characterName);
+	window.draw(description);
+
+	// Draw character sprite
+	window.draw(characterSprite);
+
+	// Update and draw pointer
+	updatePointerPosition(
+		pointer,
+		67.f,
+		143.f,
+		Parameters::font.getLineSpacing(14) * 2.f
+	);
+
+	window.draw(pointer);
+
+	endMenuRender();
+}
+
+void CharacterMenu::handleEvent(const sf::Event& event)
+{
+	Menu::handleEvent(event);
+
+	if (event.type == sf::Event::KeyPressed)
+	{
+		if (event.key.code == sf::Keyboard::Enter)
+		{
+			switch (pointerPosition)
+			{
+			case 0:
+				Parameters::selectedHero = Parameters::Hero::Tank;
+				break;
+
+			case 1:
+				Parameters::selectedHero = Parameters::Hero::Engineer;
+				break;
+
+			case 2:
+				Parameters::selectedHero = Parameters::Hero::Mage;
+				break;
+
+			case 3:
+				Parameters::selectedHero = Parameters::Hero::Knight;
+				break;
+			}
+
+			Parameters::player.selectCharacter(pointerPosition);
+
+			Parameters::gameState =
+				Parameters::GameState::Exploration;
+		}
+
+		else if (event.key.code == sf::Keyboard::Escape)
+		{
+			Parameters::gameState =
+				Parameters::GameState::Title;
+		}
+	}
+}
+
+void CharacterMenu::reset()
+{
+	pointerPosition = 0;
+	previewAnimationTimer = 0.f;
+	previewFrame = 0;
 }
