@@ -7,8 +7,7 @@
 #include "game_system.h"
 #include "NPC.h"
 #include "combat.h"
-#include "PauseMenu.h"
-#include "TitleMenu.h"
+#include "Menu.h"
 
 /// <summary>/// /// </summary>
 
