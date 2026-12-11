@@ -12,7 +12,7 @@ NPC::NPC(const NPC& s) : // copy constuctor, creates new NPC using an existing N
 
 NPC::NPC(std::string filepath) : Sprite() {
     if (!spriteSheet.loadFromFile(
-        "Debug/res/" + filepath + ".png")) // THE PROJECT SHOULD NOT BE SUBMITTED IN DEBUG, ALL FILEPATHS MUST BE CHANGED BEFORE SUBMISSION 
+        "res/" + filepath + ".png")) // THE PROJECT SHOULD NOT BE SUBMITTED IN DEBUG, ALL FILEPATHS MUST BE CHANGED BEFORE SUBMISSION 
     {
         std::cerr << "Failed to load " + filepath << std::endl;
     }
@@ -87,7 +87,7 @@ NPC::~NPC() = default;
 bool NPC::loadStats(const std::string& filepath)
 {
     std::ifstream statsFile(
-        "Debug/res/" + filepath + ".txt"
+        "res/" + filepath + ".txt"
     );
 
     if (!statsFile.is_open())

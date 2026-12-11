@@ -17,13 +17,6 @@ set(SFML_INCS "lib/SFML/include")
 
 link_directories("${CMAKE_BINARY_DIR}/lib/SFML/lib")
 
-# Copy resources
-add_custom_target(copy_resources ALL
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${PROJECT_SOURCE_DIR}/resources"
-    ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<CONFIGURATION>/res
-)
-
 # Main executable
 add_executable(GE_coursework
     
@@ -44,7 +37,11 @@ set_target_properties(
     GE_coursework
     PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY
-    ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$(Configuration)
+    $<TARGET_FILE_DIR:GE_coursework>
 )
 
-add_dependencies(GE_coursework copy_resources)
+add_custom_command(TARGET GE_coursework POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${PROJECT_SOURCE_DIR}/resources"
+    "$<TARGET_FILE_DIR:GE_coursework>/res"
+)

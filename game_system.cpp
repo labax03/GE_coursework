@@ -18,11 +18,11 @@
 void GameSystems::init() {
 
     // Background
-    Parameters::backgroundTexture.loadFromFile("Debug/res/Village_map/village_background.png");
-    Parameters::foregroundTexture.loadFromFile("Debug/res/Village_map/village_foreground.png");
+    Parameters::backgroundTexture.loadFromFile("res/Village_map/village_background.png");
+    Parameters::foregroundTexture.loadFromFile("res/Village_map/village_foreground.png");
 
     if (!Parameters::font.loadFromFile(
-        "Debug/res/font.ttf"))
+        "res/font.ttf"))
     {
         std::cout << "Font failed to load\n";
     }
@@ -360,11 +360,11 @@ void loadHouseMap()
     Parameters::collisionRects.clear();
 
     Parameters::villageMap.load(
-        "Debug/res/Village_map/brandy_house/brandy_house.tmx");
+        "res/Village_map/brandy_house/brandy_house.tmx");
     updateMapBoundaries();
 
     Parameters::backgroundTexture.loadFromFile(
-        "Debug/res/Village_map/brandy_house/brandy_house.png");
+        "res/Village_map/brandy_house/brandy_house.png");
 
     //Reset background sprite to match house dimensions
     Parameters::backgroundSprite.setTexture(
@@ -449,14 +449,14 @@ void loadVillageMap()
     Parameters::collisionRects.clear();
 
     Parameters::villageMap.load(
-        "Debug/res/village_map/village_map.tmx");
+        "res/village_map/village_map.tmx");
     updateMapBoundaries();
 
     Parameters::backgroundTexture.loadFromFile(
-        "Debug/res/village_map/village_background.png");
+        "res/village_map/village_background.png");
 
     Parameters::foregroundTexture.loadFromFile(
-        "Debug/res/village_map/village_foreground.png");
+        "res/village_map/village_foreground.png");
 
     Parameters::backgroundSprite.setTexture(
         Parameters::backgroundTexture, true);
@@ -648,7 +648,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
         {
             // Final boss dialogue
             if (!dialogue.loadFromFile(
-                "Debug/res/dialogue/wizard_betrayal.txt",
+                "res/dialogue/wizard_betrayal.txt",
                 "Wizard"))
             {
                 return false;
@@ -676,7 +676,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
         {
             // Original introduction dialogue
             if (!dialogue.loadFromFile(
-                "Debug/res/dialogue/wizard_dialogue.txt",
+                "res/dialogue/wizard_dialogue.txt",
                 "Wizard"))
             {
                 return false;
@@ -719,7 +719,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     else if (npc == &Parameters::orc)
     {
         if (!dialogue.loadFromFile(
-            "Debug/res/dialogue/skoch_dialogue.txt",
+            "res/dialogue/skoch_dialogue.txt",
             "Skoch Onderox"))
         {
             return false;
@@ -779,7 +779,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     else if (npc == &Parameters::davequavious)
     {
         if (!dialogue.loadFromFile(
-            "Debug/res/dialogue/davequavious_dialogue.txt",
+            "res/dialogue/davequavious_dialogue.txt",
             "Davequavious Buckfast"))
         {
             return false;
@@ -831,7 +831,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     else if (npc == &Parameters::elf)
     {
         if (!dialogue.loadFromFile(
-            "Debug/res/dialogue/fairy_dialogue.txt",
+            "res/dialogue/fairy_dialogue.txt",
             "Eliza Tinkletoes"))
         {
             return false;
@@ -876,7 +876,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     else if (npc == &Parameters::knight)
     {
         if (!dialogue.loadFromFile(
-            "Debug/res/dialogue/knight_dialogue.txt",
+            "res/dialogue/knight_dialogue.txt",
             "Sir S. Biznus"))
         {
             return false;
@@ -1056,7 +1056,7 @@ int main()
         << std::endl;
 
     if (!Parameters::villageMap.load(
-        "Debug/res/village_map/village_map.tmx"))
+        "res/village_map/village_map.tmx"))
     {
         std::cout << "Map failed to load" << std::endl;
         return -1;
@@ -1501,7 +1501,7 @@ int main()
             if (Parameters::wizardDefeated)
             {
                 if (dialogue.loadFromFile(
-                    "Debug/res/dialogue/ending_dialogue.txt",
+                    "res/dialogue/ending_dialogue.txt",
                     ""))
                 {
                     dialogue.start();
