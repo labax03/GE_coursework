@@ -3,11 +3,13 @@
 #include <tmxlite/Map.hpp>
 #include <tmxlite/ObjectGroup.hpp>
 #include <vector>
+#include <sstream>
 #include "Parameters.h"
 #include "game_system.h"
 #include "NPC.h"
 #include "combat.h"
 #include "Menu.h"
+#include "Dialogue.h"
 
 /// <summary>/// /// </summary>
 
@@ -78,7 +80,6 @@ void GameSystems::init() {
     Parameters::knightTexture.setSmooth(false);
 
     // Create player sprite
-    //Parameters::player.setTexture(Parameters::davequaviousTexture);
 
     // scale up every charcter apart from davequavious and shlur
     Parameters::elf.setScale(1.25f, 1.25f);
@@ -106,6 +107,45 @@ void GameSystems::update(float dt) {
     Parameters::wizard.update(dt);
     Parameters::brandy.update(dt);
     Parameters::shlur.update(dt);
+}
+
+static std::string wrapDialogueText(
+    const std::string& text,
+    const sf::Font& font,
+    unsigned int characterSize,
+    float maxWidth)
+{
+    std::istringstream words(text);
+
+    std::string word;
+    std::string currentLine;
+    std::string wrappedText;
+
+    sf::Text measuringText;
+    measuringText.setFont(font);
+    measuringText.setCharacterSize(characterSize);
+
+    while (words >> word)
+    {
+        std::string testLine = currentLine.empty()
+            ? word
+            : currentLine + " " + word;
+
+        measuringText.setString(testLine);
+
+        if (!currentLine.empty() &&
+            measuringText.getLocalBounds().width > maxWidth)
+        {
+            wrappedText += currentLine + "\n";
+            currentLine = word;
+        }
+        else
+        {
+            currentLine = testLine;
+        }
+    }
+    wrappedText += currentLine;
+    return wrappedText;
 }
 
 void GameSystems::render(sf::RenderWindow& window)
@@ -147,7 +187,8 @@ void GameSystems::render(sf::RenderWindow& window)
     // Player
     window.draw(Parameters::player);
 
-    if (Parameters::showInteract)
+    if (Parameters::showInteract &&
+        Parameters::gameState == Parameters::GameState::Exploration)
     {
         Parameters::interactText.setPosition(
             Parameters::player.getPosition().x - 10.f,
@@ -166,40 +207,80 @@ void GameSystems::render(sf::RenderWindow& window)
     // Dialogue box
     if (Parameters::dialogueOpen)
     {
-        sf::Vector2f centre = window.getView().getCenter();
-        sf::RectangleShape box;
+        // Save the current game camera
+        sf::View previousView = window.getView();
 
-        box.setSize({ 700.f, 120.f });
-
-        box.setPosition(
-            centre.x - 350.f,
-            centre.y + 180.f
+        // Create a fixed screen view for dialogue
+        sf::View dialogueView(
+            sf::FloatRect(0.f, 0.f, 1024.f, 576.f)
         );
 
-        box.setFillColor(sf::Color(0, 0, 0, 220));
+        window.setView(dialogueView);
 
-        box.setOutlineColor(
-            sf::Color::White
+        // Create dialogue box
+        sf::RectangleShape dialogueBox(
+            sf::Vector2f(960.f, 180.f)
         );
 
-        box.setOutlineThickness(2.f);
+        dialogueBox.setPosition(32.f, 368.f);
+        dialogueBox.setFillColor(sf::Color(0, 0, 0, 220));
+        dialogueBox.setOutlineColor(sf::Color::White);
+        dialogueBox.setOutlineThickness(2.f);
 
-        window.draw(box);
+        // Create dialogue text
+        sf::Text dialogueText;
 
-        sf::Text text;
+        dialogueText.setFont(Parameters::font);
+        dialogueText.setCharacterSize(20);
+        dialogueText.setFillColor(sf::Color::White);
 
-        text.setFont(Parameters::font);
-        text.setCharacterSize(14);
-        text.setFillColor(sf::Color::White);
-
-        text.setPosition(
-            box.getPosition().x + 20.f,
-            box.getPosition().y + 20.f
+        dialogueText.setString(
+            wrapDialogueText(
+                Parameters::dialogueText,
+                Parameters::font,
+                20,
+                920.f
+            )
         );
 
-        text.setString(Parameters::dialogueText);
+        dialogueText.setPosition(52.f, 430.f);
 
-        window.draw(text);
+        sf::Text speakerText;
+
+        speakerText.setFont(Parameters::font);
+        speakerText.setCharacterSize(22);
+        speakerText.setFillColor(sf::Color(255, 215, 120));
+        speakerText.setStyle(sf::Text::Bold);
+
+        speakerText.setString(Parameters::dialogueSpeaker);
+        speakerText.setPosition(52.f, 383.f);
+
+        // Draw dialogue
+        window.draw(dialogueBox);
+        window.draw(speakerText);
+        window.draw(dialogueText);
+
+        // Dialogue controls
+        sf::Text dialogueControls;
+
+        dialogueControls.setFont(Parameters::font);
+        dialogueControls.setCharacterSize(14);
+        dialogueControls.setFillColor(sf::Color(180, 180, 180));
+
+        dialogueControls.setString("E - Continue    ESC - Close");
+
+        sf::FloatRect controlsBounds =
+            dialogueControls.getLocalBounds();
+
+        dialogueControls.setPosition(
+            972.f - controlsBounds.width - controlsBounds.left,
+            520.f
+        );
+
+        window.draw(dialogueControls);
+
+        // Restore the game camera
+        window.setView(previousView);
     }
 }
 
@@ -498,6 +579,8 @@ int main()
         sf::Style::Fullscreen
     );
 
+    window.setKeyRepeatEnabled(false);
+
     std::cout << "Maximum texture size: "
         << sf::Texture::getMaximumSize()
         << std::endl;
@@ -522,6 +605,8 @@ int main()
     TitleMenu titleMenu(window);
     PauseMenu pauseMenu(window);
     CharacterMenu characterMenu(window);
+
+    Dialogue dialogue;
 
 
     // move player to PlayerSpawn object
@@ -656,6 +741,8 @@ int main()
 
     while (window.isOpen())
     {
+        bool interactPressed = false;
+
         sf::Event event;
 
         while (window.pollEvent(event))
@@ -687,6 +774,50 @@ int main()
             {
                 characterMenu.handleEvent(event);
                 continue;
+            }
+
+            // Handle dialogue input
+            if (Parameters::gameState ==
+                Parameters::GameState::Dialogue)
+            {
+                if (event.type == sf::Event::KeyPressed)
+                {
+                    if (event.key.code == sf::Keyboard::E)
+                    {
+                        dialogue.advance();
+
+                        Parameters::dialogueOpen = dialogue.isActive();
+                        Parameters::dialogueText = dialogue.getCurrentLine();
+                        Parameters::dialogueSpeaker = dialogue.getCurrentSpeaker();
+
+                        // Return to exploration when dialogue finishes
+                        if (!dialogue.isActive())
+                        {
+                            Parameters::gameState =
+                                Parameters::GameState::Exploration;
+                        }
+                    }
+                    else if (event.key.code == sf::Keyboard::Escape)
+                    {
+                        dialogue.close();
+
+                        Parameters::dialogueOpen = false;
+                        Parameters::dialogueText.clear();
+                        Parameters::dialogueSpeaker.clear();
+
+                        Parameters::gameState =
+                            Parameters::GameState::Exploration;
+                    }
+                }
+
+                continue;
+            }
+
+            if (event.type == sf::Event::KeyPressed &&
+                event.key.code == sf::Keyboard::E &&
+                Parameters::gameState == Parameters::GameState::Exploration)
+            {
+                interactPressed = true;
             }
 
             if (event.type == sf::Event::KeyPressed &&
@@ -787,6 +918,10 @@ int main()
                 pauseMenu.update(dt);
                 break;
 
+            case Parameters::GameState::Dialogue:
+                // Freeze gameplay while a conversation is active
+                break;
+
             default:
                 break;
             }
@@ -829,10 +964,9 @@ int main()
         }
 
 
-        if (Parameters::gameState ==
-            Parameters::GameState::Exploration &&
+        if (Parameters::gameState == Parameters::GameState::Exploration &&
             !Parameters::STARTCOMBAT &&
-            sf::Keyboard::isKeyPressed(sf::Keyboard::E))
+            interactPressed)
         {
             // Wizard diaglogue check
             if (Parameters::currentMap ==
@@ -842,10 +976,52 @@ int main()
                     .intersects(
                         Parameters::wizard.getGlobalBounds()))
                 {
-                    Parameters::dialogueOpen = true;
+                    if (!dialogue.isActive())
+                    {
+                        if (dialogue.loadFromFile(
+                            "Debug/res/dialogue/wizard_dialogue.txt",
+                            "Wizard"))
+                        {
+                            // Insert player responses
+                            // Get the selected character's name
+                            std::string heroName =
+                                Parameters::getSelectedHeroName();
 
-                    Parameters::dialogueText =
-                        "You there, intrepid adventurer!";
+                            // Insert player responses
+                            dialogue.insertLine(4, heroName, "Huh?");
+                            dialogue.insertLine(10, heroName, "Sure!");
+
+                            // Player introduces themselves
+                            dialogue.insertLine(13, heroName, heroName);
+
+                            // Wizard reacts to the player's name
+                            if (Parameters::selectedHero == Parameters::Hero::Engineer)
+                            {
+                                dialogue.replaceLine(
+                                    14,
+                                    "Wizard",
+                                    "Bruh. Whatever..."
+                                );
+                            }
+                            else
+                            {
+                                dialogue.replaceLine(
+                                    14,
+                                    "Wizard",
+                                    heroName + "! What a marvellous name!"
+                                );
+                            }
+
+                            dialogue.start();
+
+                            Parameters::dialogueOpen = dialogue.isActive();
+                            Parameters::dialogueText = dialogue.getCurrentLine();
+                            Parameters::dialogueSpeaker = dialogue.getCurrentSpeaker();
+
+                            Parameters::gameState =
+                                Parameters::GameState::Dialogue;
+                        }
+                    }
                 }
             }
 

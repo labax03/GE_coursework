@@ -312,8 +312,8 @@ CharacterMenu::CharacterMenu(sf::RenderWindow& window)
 	options = createText(
 		"Skoch Onderox\n\n"
 		"Davequavious Buckfast\n\n"
-		"Fairy\n\n"
-		"Dark Elf", 14
+		"Eliza Twinkletoes\n\n"
+		"Siri S. Biznus", 14
 	);
 
 	characterName = createText("Skoch Onderox", 20);
@@ -366,7 +366,7 @@ void CharacterMenu::update(const float& dt)
 		break;
 
 	case 2:
-		characterName.setString("Fairy");
+		characterName.setString("Eliza Twinkletoes");
 		description.setString(
 			"Class: Mage\n\n"
 			// stats
@@ -375,7 +375,7 @@ void CharacterMenu::update(const float& dt)
 		break;
 
 	case 3:
-		characterName.setString("Dark Elf");
+		characterName.setString("Siri S. Biznus");
 		description.setString(
 			"Class: Knight\n\n"
 			//stats

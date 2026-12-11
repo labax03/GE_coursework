@@ -35,6 +35,7 @@ struct Parameters {
     };
 
     static Hero selectedHero;
+    static std::string getSelectedHeroName();
 
     static GameState gameState;
 
@@ -87,6 +88,7 @@ struct Parameters {
 
     static bool dialogueOpen;
     static std::string dialogueText;
+    static std::string dialogueSpeaker;
 
 
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv

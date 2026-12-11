@@ -34,6 +34,7 @@
 
     bool Parameters::dialogueOpen = false;
     std::string Parameters::dialogueText = "";
+    std::string Parameters::dialogueSpeaker = "";
 
     // Foreground
     sf::Texture Parameters::foregroundTexture;
@@ -59,3 +60,24 @@
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
     bool Parameters::STARTCOMBAT = false;
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^
+
+    std::string Parameters::getSelectedHeroName()
+    {
+        switch (selectedHero)
+        {
+        case Hero::Tank:
+            return "Skoch Onderox";
+
+        case Hero::Engineer:
+            return "Davequavious Buckfast";
+
+        case Hero::Mage:
+            return "Eliza Twinkletoes";
+
+        case Hero::Knight:
+            return "Siri S. Biznus";
+
+        default:
+            return "Unknown";
+        }
+    }
