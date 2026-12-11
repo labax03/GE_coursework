@@ -60,10 +60,12 @@ int NPC::attack() { // function that uses entities stats to calculate damage
     return damage;
 }
 
-void NPC::recieveAttack(int damage) { // function that uses entities stats to calculate damage recieved
-    //damage calc fucntion, base damage recieved + END modifier + random varience 
-    int damage = damage - (0.1 * attributes[1]) + rand() % 10; 
-    HP - damage;
+void NPC::recieveAttack(int damage) {
+    damage = static_cast<int>(
+        damage - (0.1 * attributes[1]) + rand() % 10
+        );
+
+    HP -= damage;
 }
 
 void NPC::levelUp() { // function that updates player stats on level up, if experience is high enough
