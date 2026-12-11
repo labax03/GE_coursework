@@ -14,6 +14,20 @@ struct Parameters {
         House
     };
 
+    enum class GameState
+    {
+        Title,
+        CharacterSelection,
+        Exploration,
+        Pause,
+        Dialogue,
+        SaveSelection,
+        Shop,
+        Settings
+    };
+
+    static GameState gameState;
+
     static MapType currentMap;
 
 	static constexpr int FRAME_WIDTH = 64;

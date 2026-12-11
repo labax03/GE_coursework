@@ -49,6 +49,9 @@
     Parameters::MapType Parameters::currentMap =
     Parameters::MapType::Village;
 
+    Parameters::GameState Parameters::gameState =
+    Parameters::GameState::Title;
+
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
     bool Parameters::STARTCOMBAT = false;
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^

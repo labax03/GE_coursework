@@ -477,13 +477,10 @@ int main()
     window.setView(camera);
     combat TEST(window);    ///////////// TEST 
     PauseMenu pauseMenu(window);  // Create PauseMenu instance
-    bool isPaused = false;  // Flag to track pause state
 
 	//Create title menu instance
 	TitleMenu titleMenu(window);
 
-    //Check whether title screen is active
-	bool isTitleScreen = true;
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -619,14 +616,16 @@ int main()
                 window.close();
             }
 
-            if (isTitleScreen)
+            if (Parameters::gameState ==
+                Parameters::GameState::Title)
             {
                 titleMenu.handleEvent(event);
 
 				//Enter gameplay if player has selected new game or load game
 				if (titleMenu.shouldStartGame())
 				{
-					isTitleScreen = false;
+                    Parameters::gameState =
+                        Parameters::GameState::Exploration;
 				}
 				continue; // Skip the rest of the loop if title screen is active
             }
@@ -636,10 +635,25 @@ int main()
                 window.close();
             }
             if (event.type == sf::Event::KeyPressed) {
-                if (event.key.code == sf::Keyboard::P && !Parameters::STARTCOMBAT) {
-                    isPaused = !isPaused;  // Toggle pause state
+                if (event.key.code == sf::Keyboard::I &&
+                    !Parameters::STARTCOMBAT)
+                {
+                    if (Parameters::gameState ==
+                        Parameters::GameState::Exploration)
+                    {
+                        Parameters::gameState =
+                            Parameters::GameState::Pause;
+                    }
+                    else if (Parameters::gameState ==
+                        Parameters::GameState::Pause)
+                    {
+                        Parameters::gameState =
+                            Parameters::GameState::Exploration;
+                    }
                 }
-                else if (isPaused) {
+                else if (Parameters::gameState ==
+                    Parameters::GameState::Pause)
+                {
                     pauseMenu.handleEvent(event);
                 }
 
@@ -657,8 +671,8 @@ int main()
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
 
-		//Update and render if title menu if active
-        if (isTitleScreen) 
+        if (Parameters::gameState ==
+            Parameters::GameState::Title)
         {
             titleMenu.update(dt);
 
@@ -670,14 +684,25 @@ int main()
         }
 
         //Update game systems based on pause state
-        if (isPaused) {
-            pauseMenu.update(dt);
-        }
-        else if (Parameters::STARTCOMBAT == false) {
-            GameSystems::update(dt);
-        }
-        else {
+        if (Parameters::STARTCOMBAT)
+        {
             TEST.update(dt);
+        }
+        else
+        {
+            switch (Parameters::gameState)
+            {
+            case Parameters::GameState::Exploration:
+                GameSystems::update(dt);
+                break;
+
+            case Parameters::GameState::Pause:
+                pauseMenu.update(dt);
+                break;
+
+            default:
+                break;
+            }
         }
 
         Parameters::showInteract = false;
@@ -717,7 +742,10 @@ int main()
         }
 
 
-        if (!isPaused && sf::Keyboard::isKeyPressed(sf::Keyboard::E))
+        if (Parameters::gameState ==
+            Parameters::GameState::Exploration &&
+            !Parameters::STARTCOMBAT &&
+            sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
             // Wizard diaglogue check
             if (Parameters::currentMap ==
@@ -853,7 +881,8 @@ int main()
             TEST.render();
         }
 
-        if (isPaused) {
+        if (Parameters::gameState ==
+            Parameters::GameState::Pause) {
             pauseMenu.render();
         }
 
