@@ -622,18 +622,34 @@ int main()
                 titleMenu.handleEvent(event);
 
 				//Enter gameplay if player has selected new game or load game
-				if (titleMenu.shouldStartGame())
-				{
+                if (titleMenu.shouldStartGame())
+                {
+                    titleMenu.reset();
+
                     Parameters::gameState =
                         Parameters::GameState::Exploration;
-				}
+                }
 				continue; // Skip the rest of the loop if title screen is active
             }
 
-            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
+            if (event.type == sf::Event::KeyPressed &&
+                event.key.code == sf::Keyboard::Escape &&
+                !Parameters::STARTCOMBAT)
             {
-                window.close();
+                if (Parameters::gameState ==
+                    Parameters::GameState::Pause)
+                {
+                    Parameters::gameState =
+                        Parameters::GameState::Exploration;
+                }
+                else if (Parameters::gameState ==
+                    Parameters::GameState::Exploration)
+                {
+                    Parameters::gameState =
+                        Parameters::GameState::Pause;
+                }
             }
+
             if (event.type == sf::Event::KeyPressed) {
                 if (event.key.code == sf::Keyboard::I &&
                     !Parameters::STARTCOMBAT)

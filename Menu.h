@@ -47,6 +47,7 @@ public:
     void handleEvent(const sf::Event& event) override;
 
     bool shouldStartGame() const;
+    void reset();
 
 private:
     sf::Text titleText;
@@ -66,6 +67,7 @@ public:
 
     void update(const float& dt) override;
     void render() override;
+    void handleEvent(const sf::Event& event) override;
 
 protected:
     sf::RectangleShape mainBox;

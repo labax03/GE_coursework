@@ -65,11 +65,11 @@ void Menu::movePointerDown() {
 void Menu::handleEvent(const sf::Event& event) {
 	if (event.type == sf::Event::KeyPressed) {
 
-		if (event.key.code == sf::Keyboard::W) {
+		if (event.key.code == sf::Keyboard::Up) {
 			movePointerUp();
 		}
 
-		if (event.key.code == sf::Keyboard::S) {
+		if (event.key.code == sf::Keyboard::Down) {
 			movePointerDown();
 		}
 	}
@@ -90,8 +90,6 @@ void Menu::beginMenuRender() {
 void Menu::endMenuRender() {
 	window.setView(previousView);
 }
-
-// TITLE MENU 
 
 // TITLE MENU
 
@@ -177,6 +175,12 @@ bool TitleMenu::shouldStartGame() const
 	return startGame;
 }
 
+void TitleMenu::reset()
+{
+	startGame = false;
+	pointerPosition = 0;
+}
+
 
 // PAUSE MENU
 
@@ -193,27 +197,70 @@ PauseMenu::PauseMenu(sf::RenderWindow& window) : Menu(window) {
 	optionCount = 5;
 }
 
-void PauseMenu::update(const float& dt) {
-	switch (pointerPosition) {
+void PauseMenu::update(const float& dt)
+{
+	switch (pointerPosition)
+	{
 	case 0:
 		context.setString("Party Stats");
 		break;
+
 	case 1:
 		context.setString("Items");
 		break;
+
 	case 2:
 		context.setString("Save Slots");
 		break;
+
 	case 3:
 		context.setString("Settings");
 		break;
+
 	case 4:
 		context.setString("Quit to Title Screen");
 		break;
 	}
-
 }
 
+void PauseMenu::handleEvent(const sf::Event& event)
+{
+    // Use base menu navigation
+    Menu::handleEvent(event);
+
+    // Handle selecting a menu option
+    if (event.type == sf::Event::KeyPressed &&
+        event.key.code == sf::Keyboard::Enter)
+    {
+        switch (pointerPosition)
+        {
+        case 0:
+            // Party - implement later
+            break;
+
+        case 1:
+            // Items - implement later
+            break;
+
+        case 2:
+            // Save Slots - implement later
+            break;
+
+        case 3:
+            // Settings - implement later
+            break;
+
+        case 4:
+            // Return to title screen
+            pointerPosition = 0;
+
+            Parameters::gameState =
+                Parameters::GameState::Title;
+
+            break;
+        }
+    }
+}
 void PauseMenu::render() {
 	beginMenuRender();
 
