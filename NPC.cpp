@@ -1,6 +1,7 @@
 #include "NPC.h"
 #include <iostream>
 #include <string>
+#include <fstream>
 #include "parameters.h"
 
 NPC::NPC() {}; // default constructor 
@@ -10,12 +11,26 @@ NPC::NPC(const NPC& s) : // copy constuctor, creates new NPC using an existing N
 
 NPC::NPC(std::string filepath) : Sprite() {
     if (!spriteSheet.loadFromFile(
-        "Debug/res/" + filepath)) // THE PROJECT SHOULD NOT BE SUBMITTED IN DEBUG, ALL FILEPATHS MUST BE CHANGED BEFORE SUBMISSION 
+        "Debug/res/" + filepath + ".png")) // THE PROJECT SHOULD NOT BE SUBMITTED IN DEBUG, ALL FILEPATHS MUST BE CHANGED BEFORE SUBMISSION 
     {
-        std::cerr << "Failed to load "+ filepath << std::endl;
+        std::cerr << "Failed to load " + filepath << std::endl;
     }
-	setTexture(spriteSheet);
-	setTextureRect(_sprite);
+    setTexture(spriteSheet);
+    setTextureRect(_sprite);
+    if (filepath == "bat") { // must find a more permanent solution when dealing with differently formatted sprite sheets # TO CHANGE
+        row = 0;
+    }
+
+    std::string readStats;
+    std::ifstream EnemyFile("Debug/res/" + filepath + ".txt");
+
+    for (int i = 0; getline(EnemyFile, readStats); i++) {
+        std::cout << "HELLO ///" + readStats; 
+        //HP = readStats;
+        
+        
+    }
+    EnemyFile.close();
 };
 
 void NPC::update(const float& dt) {

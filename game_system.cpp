@@ -6,6 +6,9 @@
 #include "Parameters.h"
 #include "game_system.h"
 #include "NPC.h"
+#include "combat.h"
+#include "PauseMenu.h"
+#include "TitleMenu.h"
 
 /// <summary>/// /// </summary>
 
@@ -47,6 +50,8 @@ void GameSystems::init() {
     // Optional: smoother scaling
     Parameters::davequaviousTexture.setSmooth(false);
     Parameters::orcTexture.setSmooth(false);
+
+
 
     // Create player sprite
     //Parameters::player.setTexture(Parameters::davequaviousTexture);
@@ -157,12 +162,35 @@ void GameSystems::render(sf::RenderWindow& window)
     }
 }
 
+void updateMapBoundaries()
+{
+	Parameters::boundaryRects.clear();
+
+	float mapWidth = Parameters::villageMap.getTileCount().x*
+		Parameters::villageMap.getTileSize().x;
+
+	float mapHeight = Parameters::villageMap.getTileCount().y*
+		Parameters::villageMap.getTileSize().y;
+
+	float thickness = 100.f; // thickness of the collision boundaries
+
+	// Left boundary
+	Parameters::boundaryRects.emplace_back(-thickness, 0.f, thickness, mapHeight);
+	// Right boundary
+	Parameters::boundaryRects.emplace_back(mapWidth, 0.f, thickness, mapHeight);
+	// Top boundary
+	Parameters::boundaryRects.emplace_back(0.f, -thickness, mapWidth, thickness);
+	// Bottom boundary
+	Parameters::boundaryRects.emplace_back(0.f, mapHeight, mapWidth, thickness);
+}
+
 void loadForestMap()
 {
     Parameters::collisionRects.clear();
 
     Parameters::villageMap.load(
         "Debug/res/forest_map/forest_map.tmx");
+    updateMapBoundaries();
 
     Parameters::backgroundTexture.loadFromFile(
         "Debug/res/forest_map/forest_background.png");
@@ -171,10 +199,10 @@ void loadForestMap()
         "Debug/res/forest_map/forest_foreground.png");
 
     Parameters::backgroundSprite.setTexture(
-        Parameters::backgroundTexture);
+        Parameters::backgroundTexture, true);
 
     Parameters::foregroundSprite.setTexture(
-        Parameters::foregroundTexture);
+        Parameters::foregroundTexture, true);
 
     Parameters::currentMap =
         Parameters::MapType::Forest;
@@ -242,9 +270,14 @@ void loadHouseMap()
 
     Parameters::villageMap.load(
         "Debug/res/Village_map/brandy_house/brandy_house.tmx");
+    updateMapBoundaries();
 
     Parameters::backgroundTexture.loadFromFile(
         "Debug/res/Village_map/brandy_house/brandy_house.png");
+
+	//Reset background sprite to match house dimensions
+    Parameters::backgroundSprite.setTexture(
+        Parameters::backgroundTexture, true);
 
     Parameters::currentMap =
         Parameters::MapType::House;
@@ -327,6 +360,7 @@ void loadVillageMap()
 
     Parameters::villageMap.load(
         "Debug/res/village_map/village_map.tmx");
+    updateMapBoundaries();
 
     Parameters::backgroundTexture.loadFromFile(
         "Debug/res/village_map/village_background.png");
@@ -335,10 +369,10 @@ void loadVillageMap()
         "Debug/res/village_map/village_foreground.png");
 
     Parameters::backgroundSprite.setTexture(
-        Parameters::backgroundTexture);
+        Parameters::backgroundTexture, true);
 
     Parameters::foregroundSprite.setTexture(
-        Parameters::foregroundTexture);
+        Parameters::foregroundTexture, true);
 
     Parameters::currentMap =
         Parameters::MapType::Village;
@@ -408,8 +442,13 @@ void loadVillageMap()
         }
     }
 }
+void GameSystems::COMBAT() {
+
+
+}
 int main()
 {
+
     int row = 4; // row 4 contains the idle sprite animations 
 
     sf::RenderWindow window(
@@ -434,7 +473,18 @@ int main()
     sf::View camera;
     camera.setSize(1024.f, 576.f);
     camera.setCenter(Parameters::player.getPosition());
-    camera.zoom(0.75f);
+   // camera.zoom(0.75f);
+
+    window.setView(camera);
+    combat TEST(window);    ///////////// TEST 
+    PauseMenu pauseMenu(window);  // Create PauseMenu instance
+    bool isPaused = false;  // Flag to track pause state
+
+	//Create title menu instance
+	TitleMenu titleMenu(window);
+
+    //Check whether title screen is active
+	bool isTitleScreen = true;
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -555,29 +605,9 @@ int main()
             }
         }
     }
-    // map collision boundaries
-    float mapWidth = Parameters::villageMap.getTileCount().x * Parameters::villageMap.getTileSize().x;
-    float mapHeight = Parameters::villageMap.getTileCount().y * Parameters::villageMap.getTileSize().y;
-    float thickness = 100.f; // thickness of the collision boundaries
-
-    // Left boundary
-    Parameters::boundaryRects.emplace_back(-thickness, 0.f, thickness, mapHeight);
-    // Right boundary
-    Parameters::boundaryRects.emplace_back(mapWidth, 0.f, thickness, mapHeight);
-    // Top boundary
-    Parameters::boundaryRects.emplace_back(0.f, -thickness, mapWidth, thickness);
-    // Bottom boundary
-    Parameters::boundaryRects.emplace_back(0.f, mapHeight, mapWidth, thickness);
-    // Camera boundaries
-    float halfWidth = camera.getSize().x / 2.f;
-    float halfHeight = camera.getSize().y / 2.f;
-
-    float minX = halfWidth;
-    float maxX = mapWidth - halfWidth;
-
-    float minY = halfHeight;
-    float maxY = mapHeight - halfHeight;
-
+    
+	//Initalise map collision boundaries
+    updateMapBoundaries();
 
     while (window.isOpen())
     {
@@ -589,16 +619,67 @@ int main()
             {
                 window.close();
             }
+
+            if (isTitleScreen)
+            {
+                titleMenu.handleEvent(event);
+
+				//Enter gameplay if player has selected new game or load game
+				if (titleMenu.shouldStartGame())
+				{
+					isTitleScreen = false;
+				}
+				continue; // Skip the rest of the loop if title screen is active
+            }
+
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
             {
                 window.close();
             }
+            if (event.type == sf::Event::KeyPressed) {
+                if (event.key.code == sf::Keyboard::P && !Parameters::STARTCOMBAT) {
+                    isPaused = !isPaused;  // Toggle pause state
+                }
+                else if (isPaused) {
+                    pauseMenu.handleEvent(event);
+                }
+
+                else if (event.key.code == sf::Keyboard::T) {
+                    Parameters::STARTCOMBAT = !Parameters::STARTCOMBAT; // TEST FOR COMBAT ENCOUNTERS 
+                }
+                else if (Parameters::STARTCOMBAT) {
+                    TEST.handleEvent(event);
+
+                }
+            }
         }
+
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
 
-        GameSystems::update(dt);
+		//Update and render if title menu if active
+        if (isTitleScreen) 
+        {
+            titleMenu.update(dt);
+
+            window.clear();
+            titleMenu.render();
+            window.display();
+
+			continue; // Skip the rest of the loop if title screen is active
+        }
+
+        //Update game systems based on pause state
+        if (isPaused) {
+            pauseMenu.update(dt);
+        }
+        else if (Parameters::STARTCOMBAT == false) {
+            GameSystems::update(dt);
+        }
+        else {
+            TEST.update(dt);
+        }
 
         Parameters::showInteract = false;
 
@@ -636,7 +717,8 @@ int main()
             Parameters::showInteract = true;
         }
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))
+
+        if (!isPaused && sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
             // Wizard diaglogue check
             if (Parameters::currentMap ==
@@ -702,24 +784,79 @@ int main()
             }
         }
 
+		//Get current map dimensions
+		float mapWidth = Parameters::villageMap.getTileCount().x *
+			Parameters::villageMap.getTileSize().x;
+
+		float mapHeight = Parameters::villageMap.getTileCount().y *
+			Parameters::villageMap.getTileSize().y; 
+
+		//Adjust camera zoom based on map size
+		if (Parameters::currentMap == Parameters::MapType::House)
+		{
+			camera.setSize(1024.f, 576.f);
+			camera.zoom(0.5f);
+		}
+		else
+		{
+			camera.setSize(1024.f, 576.f);
+			camera.zoom(0.75f);
+		}
+
+		//Camera boundaries
+		float halfViewWidth = camera.getSize().x / 2.f;
+		float halfViewHeight = camera.getSize().y / 2.f;
+
+		float minX = halfViewWidth;
+		float maxX = mapWidth - halfViewWidth;
+
+		float minY = halfViewHeight;
+		float maxY = mapHeight - halfViewHeight;
+
         sf::Vector2f cameraPosition =
             Parameters::player.getPosition();
 
-        cameraPosition.x =
-            std::max(minX,
-                std::min(maxX, cameraPosition.x));
+		// Clamp camera position to map boundaries
+        if (mapWidth < camera.getSize().x)
+        {
+			cameraPosition.x = mapWidth / 2.f;
+        }
+        
+        else
 
-        cameraPosition.y =
-            std::max(minY,
-                std::min(maxY, cameraPosition.y));
+        {
+			cameraPosition.x = std::max(minX, 
+                std::min(cameraPosition.x, maxX));
+        }
 
+		//Deal with maps smaller than the camera height
+        if (mapHeight < camera.getSize().y)
+        {
+            cameraPosition.y = mapHeight / 2.f;
+        }
+
+		else
+
+		{
+			cameraPosition.y = std::max(minY,
+				std::min(cameraPosition.y, maxY));
+        }
         camera.setCenter(cameraPosition);
 
         window.setView(camera);
 
         window.clear();
 
-        GameSystems::render(window);
+        if (Parameters::STARTCOMBAT == false) {
+            GameSystems::render(window);
+        }
+        else {
+            TEST.render();
+        }
+
+        if (isPaused) {
+            pauseMenu.render();
+        }
 
         window.display();
 

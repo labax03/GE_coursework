@@ -4,15 +4,15 @@
 #include <tmxlite/ObjectGroup.hpp>
 #include "parameters.h"
 
-    Player Parameters::player("davequavious.png");
+    Player Parameters::player("davequavious");
     //sf::Sprite Parameters::player;
 
-    NPC Parameters::elf("elf.png"); 
-    NPC Parameters::knight("knight.png");
-    NPC Parameters::orc("orc.png");
-    NPC Parameters::wizard("wizard.png");
-    NPC Parameters::brandy("brandy.png");
-    NPC Parameters::shlur("shlur.png");
+    NPC Parameters::elf("elf"); 
+    NPC Parameters::knight("knight");
+    NPC Parameters::orc("orc");
+    NPC Parameters::wizard("wizard");
+    NPC Parameters::brandy("brandy");
+    NPC Parameters::shlur("shlur");
     int Parameters::currentFrame = 0;
 
     sf::Texture Parameters::davequaviousTexture;
@@ -48,3 +48,7 @@
 
     Parameters::MapType Parameters::currentMap =
     Parameters::MapType::Village;
+
+    //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
+    bool Parameters::STARTCOMBAT = false;
+    //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^
