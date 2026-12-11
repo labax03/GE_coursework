@@ -45,15 +45,11 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
         turnOrder.push_back(&enemyParty[i]);
     }
 
-    for (int i = 0; i < turnOrder.size(); i++) {
-        std::cout << turnOrder[i]->name + " " + std::to_string(turnOrder[i]->attributes[2]);
-    }
-
-    bool sorted = true;
+    bool sorted = false;
     int sortPointer = 0;
     while (sorted == false) {
         sorted = true;
-        if (turnOrder[sortPointer] < turnOrder[sortPointer + 1]) {
+        if (turnOrder[sortPointer]->attributes[2] < turnOrder[sortPointer + 1]->attributes[2]) {
             std::swap(turnOrder[sortPointer], turnOrder[sortPointer + 1]);
             sorted = false;
         }
@@ -64,7 +60,6 @@ combat::combat(sf::RenderWindow& window) : window(window){ // : window(window) i
     }
     //turnOrder.push_back(&enemyParty[0]);
     //turnOrder.push_back(&Parameters::DaveParty);
-
 }
 //combat::combat(const combat& s) : // copy constuctor, creates new NPC using an existing NPC  FIX COPY CONSTRUCTOR LATER 
   //  enemyParty(s.enemyParty) {
