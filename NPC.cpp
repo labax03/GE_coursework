@@ -3,6 +3,7 @@
 #include <string>
 #include <fstream>
 #include "parameters.h"
+#include <cmath> // for rounding floats to whole ints 
 
 NPC::NPC() {}; // default constructor 
 
@@ -51,6 +52,30 @@ void NPC::update(const float& dt) {
             Parameters::FRAME_HEIGHT
         )
     );
+}
+
+int NPC::attack() { // function that uses entities stats to calculate damage
+    int damage = 10 + attributes[0] + rand() % 10; //damage calc fucntion, base damage + STR modifier + random varience 
+    
+    return damage;
+}
+
+void NPC::recieveAttack(int damage) { // function that uses entities stats to calculate damage recieved
+    //damage calc fucntion, base damage recieved + END modifier + random varience 
+    int damage = damage - (0.1 * attributes[1]) + rand() % 10; 
+    HP - damage;
+}
+
+void NPC::levelUp() { // function that updates player stats on level up, if experience is high enough
+    if (experience >= next_level) {
+        level++;
+        experience = experience - next_level; // any experience points above the next level requirments will be carried over
+        next_level = std::lround(next_level * 1.1); // increases level requirments by 10% and rounds to whole int
+
+        HP += 5 + level;
+        MP += level * (1 + (attributes[3]*0.1)); // 
+    }
+
 }
 
 NPC::~NPC() = default;
