@@ -6,6 +6,7 @@
 #include "Parameters.h"
 #include "game_system.h"
 #include "NPC.h"
+#include "combat.h"
 
 /// <summary>/// /// </summary>
 
@@ -48,6 +49,8 @@ void GameSystems::init() {
     Parameters::davequaviousTexture.setSmooth(false);
     Parameters::orcTexture.setSmooth(false);
 
+
+
     // Create player sprite
     //Parameters::player.setTexture(Parameters::davequaviousTexture);
 
@@ -59,7 +62,7 @@ void GameSystems::init() {
     Parameters::brandy.setScale(1.5f, 1.25f);
 
     // Centre origin so scaling looks better
-    Parameters::player.setOrigin(
+    Parameters::DaveParty.setOrigin(
         Parameters::FRAME_WIDTH / 2.0f,
         Parameters::FRAME_HEIGHT / 2.0f
     );
@@ -67,7 +70,7 @@ void GameSystems::init() {
 
 void GameSystems::update(float dt) {
 
-    Parameters::player.update(dt);
+    Parameters::DaveParty.update(dt);
     Parameters::elf.update(dt);
     Parameters::orc.update(dt);
     Parameters::knight.update(dt);
@@ -99,13 +102,13 @@ void GameSystems::render(sf::RenderWindow& window)
     }
 
     // Player
-    window.draw(Parameters::player);
+    window.draw(Parameters::DaveParty);
 
     if (Parameters::showInteract)
     {
         Parameters::interactText.setPosition(
-            Parameters::player.getPosition().x - 10.f,
-            Parameters::player.getPosition().y - 70.f);
+            Parameters::DaveParty.getPosition().x - 10.f,
+            Parameters::DaveParty.getPosition().y - 70.f);
 
         window.draw(
             Parameters::interactText);
@@ -194,7 +197,7 @@ void loadForestMap()
             {
                 if (object.getName() == "forestSpawn")
                 {
-                    Parameters::player.setPosition(
+                    Parameters::DaveParty.setPosition(
                         object.getPosition().x,
                         object.getPosition().y
                     );
@@ -264,7 +267,7 @@ void loadHouseMap()
             {
                 if (object.getName() == "HouseSpawn")
                 {
-                    Parameters::player.setPosition(
+                    Parameters::DaveParty.setPosition(
                         object.getPosition().x,
                         object.getPosition().y
                     );
@@ -357,7 +360,7 @@ void loadVillageMap()
             {
                 if (object.getName() == "PlayerSpawn")
                 {
-                    Parameters::player.setPosition(
+                    Parameters::DaveParty.setPosition(
                         object.getPosition().x,
                         object.getPosition().y
                     );
@@ -408,8 +411,13 @@ void loadVillageMap()
         }
     }
 }
+void GameSystems::COMBAT() {
+
+
+}
 int main()
 {
+    
     int row = 4; // row 4 contains the idle sprite animations 
 
     sf::RenderWindow window(
@@ -433,8 +441,11 @@ int main()
 
     sf::View camera;
     camera.setSize(1024.f, 576.f);
-    camera.setCenter(Parameters::player.getPosition());
+    camera.setCenter(Parameters::DaveParty.getPosition());
     camera.zoom(0.75f);
+
+    window.setView(camera);
+    combat TEST(window);    ///////////// TEST 
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -451,7 +462,7 @@ int main()
             {
                 if (object.getName() == "PlayerSpawn")
                 {
-                    Parameters::player.setPosition(
+                    Parameters::DaveParty.setPosition(
                         object.getPosition().x,
                         object.getPosition().y
                     );
@@ -593,21 +604,35 @@ int main()
             {
                 window.close();
             }
+            if (event.type == sf::Event::KeyPressed) {
+                if (event.key.code == sf::Keyboard::T) {
+                    Parameters::STARTCOMBAT = !Parameters::STARTCOMBAT; // TEST FOR COMBAT ENCOUNTERS 
+                }
+                else if (Parameters::STARTCOMBAT) {
+                    TEST.handleEvent(event);
+
+                }
+            }
         }
+
 
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
-
-        GameSystems::update(dt);
+        if (Parameters::STARTCOMBAT == false) {
+            GameSystems::update(dt);
+        }
+        else {
+            TEST.update(dt);
+        }
 
         Parameters::showInteract = false;
 
         float dx =
-            Parameters::player.getPosition().x -
+            Parameters::DaveParty.getPosition().x -
             Parameters::wizard.getPosition().x;
 
         float dy =
-            Parameters::player.getPosition().y -
+            Parameters::DaveParty.getPosition().y -
             Parameters::wizard.getPosition().y;
 
         float distance =
@@ -618,23 +643,24 @@ int main()
             Parameters::showInteract = true;
         }
 
-        if (Parameters::player.getGlobalBounds()
+        if (Parameters::DaveParty.getGlobalBounds()
             .intersects(Parameters::toForestRect))
         {
             Parameters::showInteract = true;
         }
 
-        if (Parameters::player.getGlobalBounds()
+        if (Parameters::DaveParty.getGlobalBounds()
             .intersects(Parameters::toVillageRect))
         {
             Parameters::showInteract = true;
         }
 
-        if (Parameters::player.getGlobalBounds()
+        if (Parameters::DaveParty.getGlobalBounds()
             .intersects(Parameters::toHouseRect))
         {
             Parameters::showInteract = true;
         }
+        
 
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::E))
         {
@@ -642,7 +668,7 @@ int main()
             if (Parameters::currentMap ==
                 Parameters::MapType::Village)
             {
-                if (Parameters::player.getGlobalBounds()
+                if (Parameters::DaveParty.getGlobalBounds()
                     .intersects(
                         Parameters::wizard.getGlobalBounds()))
                 {
@@ -657,7 +683,7 @@ int main()
             if (Parameters::currentMap ==
                 Parameters::MapType::Village)
             {
-                if (Parameters::player.getGlobalBounds()
+                if (Parameters::DaveParty.getGlobalBounds()
                     .intersects(Parameters::toForestRect))
                 {
                     loadForestMap();
@@ -668,7 +694,7 @@ int main()
             if (Parameters::currentMap ==
                 Parameters::MapType::Forest)
             {
-                if (Parameters::player.getGlobalBounds()
+                if (Parameters::DaveParty.getGlobalBounds()
                     .intersects(Parameters::toVillageRect))
                 {
                     loadVillageMap();
@@ -679,7 +705,7 @@ int main()
             if (Parameters::currentMap ==
                 Parameters::MapType::Village)
             {
-                if (Parameters::player.getGlobalBounds()
+                if (Parameters::DaveParty.getGlobalBounds()
                     .intersects(Parameters::toHouseRect))
                 {
                     loadHouseMap();
@@ -689,7 +715,7 @@ int main()
             if (Parameters::currentMap ==
                 Parameters::MapType::House)
             {
-                if (Parameters::player.getGlobalBounds()
+                if (Parameters::DaveParty.getGlobalBounds()
                     .intersects(Parameters::toVillageRect))
                 {
                     loadVillageMap();
@@ -703,7 +729,7 @@ int main()
         }
 
         sf::Vector2f cameraPosition =
-            Parameters::player.getPosition();
+            Parameters::DaveParty.getPosition();
 
         cameraPosition.x =
             std::max(minX,
@@ -719,8 +745,12 @@ int main()
 
         window.clear();
 
-        GameSystems::render(window);
-
+        if (Parameters::STARTCOMBAT == false) {
+            GameSystems::render(window);
+        }
+        else {
+            TEST.render();
+        }
         window.display();
 
         sf::sleep(sf::seconds(Parameters::time_step));

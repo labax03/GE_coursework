@@ -9,4 +9,6 @@ struct GameSystems
 
 	void loadVillageMap();
 	void loadForestMap();
+
+	static void COMBAT();
 };

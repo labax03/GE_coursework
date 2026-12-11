@@ -19,18 +19,10 @@ struct Parameters {
 	static constexpr int FRAME_WIDTH = 64;
     static constexpr int FRAME_HEIGHT = 64;
 
-    static constexpr sf::Keyboard::Key controls[8] = {
-        sf::Keyboard::W,   // Player UP
-        sf::Keyboard::S,   // Player Down
-        sf::Keyboard::A,  // Player Left
-        sf::Keyboard::D, // Player Right
-        sf::Keyboard::Num1,
-        sf::Keyboard::Num2,
-        sf::Keyboard::Num3,
-        sf::Keyboard::Num4
-    };
-
-    static Player player;
+    static Player DaveParty;
+    static Player elfParty;
+    static Player knightParty;
+    static Player orcParty;
 
     static NPC elf; // sprites will be held a class variable when we switch to object oriented 
     static NPC orc; // 
@@ -73,4 +65,12 @@ struct Parameters {
 
     static bool dialogueOpen;
     static std::string dialogueText;
+
+
+    //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
+
+    static bool STARTCOMBAT;
+    static std::vector<Player> Party;
+
+    //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^
 };
