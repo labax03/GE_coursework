@@ -81,11 +81,13 @@ void GameSystems::init() {
     //Parameters::player.setTexture(Parameters::davequaviousTexture);
 
     // scale up every charcter apart from davequavious and shlur
-    Parameters::elf.setScale(1.5f, 1.25f);
-    Parameters::orc.setScale(1.5f, 1.25f);
-    Parameters::knight.setScale(1.5f, 1.25f);
-    Parameters::wizard.setScale(1.5f, 1.25f);
-    Parameters::brandy.setScale(1.5f, 1.25f);
+    Parameters::elf.setScale(1.25f, 1.25f);
+    Parameters::orc.setScale(1.25f, 1.25f);
+    Parameters::knight.setScale(1.25f, 1.25f);
+    Parameters::wizard.setScale(1.25f, 1.25f);
+    Parameters::brandy.setScale(1.25f, 1.25f);
+    Parameters::davequavious.setScale(1.f, 1.f);
+    Parameters::shlur.setScale(1.f, 1.f);
 
     // Centre origin so scaling looks better
     Parameters::player.setOrigin(
@@ -96,6 +98,7 @@ void GameSystems::init() {
 
 void GameSystems::update(float dt) {
 
+    Parameters::davequavious.update(dt);
     Parameters::player.update(dt);
     Parameters::elf.update(dt);
     Parameters::orc.update(dt);
@@ -110,13 +113,27 @@ void GameSystems::render(sf::RenderWindow& window)
     // Background
     window.draw(Parameters::backgroundSprite);
 
-    // have NPCs not spawn on every map
+    // Display non-selected heroes in the village
     if (Parameters::currentMap ==
         Parameters::MapType::Village)
     {
-        window.draw(Parameters::elf);
-        window.draw(Parameters::orc);
-        window.draw(Parameters::knight);
+        if (Parameters::selectedHero != Parameters::Hero::Tank)
+        {
+            window.draw(Parameters::orc);
+        }
+        if (Parameters::selectedHero != Parameters::Hero::Engineer)
+        {
+            window.draw(Parameters::davequavious);
+        }
+        if (Parameters::selectedHero != Parameters::Hero::Mage)
+        {
+            window.draw(Parameters::elf);
+        }
+        if (Parameters::selectedHero != Parameters::Hero::Knight)
+        {
+            window.draw(Parameters::knight);
+        }
+
         window.draw(Parameters::wizard);
     }
 
@@ -556,6 +573,13 @@ int main()
                         object.getAABB().width,
                         object.getAABB().height
                     };
+                }
+                if (object.getName() == "DavequaviousSpawn")
+                {
+                    Parameters::davequavious.setPosition(
+                        object.getPosition().x,
+                        object.getPosition().y
+                    );
                 }
                 if (object.getName() == "KnightSpawn")
                 {

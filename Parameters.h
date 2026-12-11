@@ -45,6 +45,7 @@ struct Parameters {
 
     static Player player;
 
+    static NPC davequavious;
     static NPC elf; // sprites will be held a class variable when we switch to object oriented 
     static NPC orc; // 
     static NPC knight; // 

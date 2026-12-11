@@ -92,19 +92,27 @@ void Player::selectCharacter(int character)
     switch (character)
     {
     case 0:
+        // Skoch
         setTexture(Parameters::orcTexture);
+        setScale(1.5f, 1.25f);
         break;
 
     case 1:
+        // Davequavious
         setTexture(Parameters::davequaviousTexture);
+        setScale(1.f, 1.f);
         break;
 
     case 2:
+        // Fairy
         setTexture(Parameters::elfTexture);
+        setScale(1.5f, 1.25f);
         break;
 
     case 3:
+        // Dark Elf
         setTexture(Parameters::knightTexture);
+        setScale(1.5f, 1.25f);
         break;
 
     default:

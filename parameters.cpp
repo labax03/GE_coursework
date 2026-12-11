@@ -7,6 +7,7 @@
     Player Parameters::player("davequavious");
     //sf::Sprite Parameters::player;
 
+    NPC Parameters::davequavious("davequavious");
     NPC Parameters::elf("elf"); 
     NPC Parameters::knight("knight");
     NPC Parameters::orc("orc");
