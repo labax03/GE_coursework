@@ -29,6 +29,14 @@ public:
 
     std::string getCurrentSpeaker() const;
 
+    void update(float dt);
+    void resetTypewriter();
+    void revealFullLine();
+
+    bool isLineComplete() const;
+
+    std::string getVisibleLine() const;
+
     void insertLine(
         int index,
         const std::string& speaker,
@@ -41,9 +49,14 @@ public:
         const std::string& text
     );
 
+    void limitLines(int count);
+
 private:
     std::vector<DialogueLine> dialogueLines;
 
     int currentLine = 0;
     bool active = false;
+    float typewriterTimer = 0.f;
+    float typewriterSpeed = 0.03f;
+    std::size_t visibleCharacters = 0;
 };

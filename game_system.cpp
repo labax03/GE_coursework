@@ -565,9 +565,314 @@ void loadVillageMap()
     }
 }
 void GameSystems::COMBAT() {
-
-
 }
+
+static NPC* findNearbyNPC()
+{
+    // These NPCs currently only exist in the village
+    if (Parameters::currentMap != Parameters::MapType::Village)
+    {
+        return nullptr;
+    }
+
+    NPC* nearestNPC = nullptr;
+    float nearestDistance = 80.f;
+
+    auto checkNPC = [&](NPC& npc)
+        {
+            float dx = Parameters::player.getPosition().x
+                - npc.getPosition().x;
+
+            float dy = Parameters::player.getPosition().y
+                - npc.getPosition().y;
+
+            float distance = std::sqrt(dx * dx + dy * dy);
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearestNPC = &npc;
+            }
+        };
+
+    // Wizard is always available
+    checkNPC(Parameters::wizard);
+
+    // Only check heroes that are not the player
+    if (Parameters::selectedHero != Parameters::Hero::Tank)
+    {
+        checkNPC(Parameters::orc);
+    }
+
+    if (Parameters::selectedHero != Parameters::Hero::Engineer)
+    {
+        checkNPC(Parameters::davequavious);
+    }
+
+    if (Parameters::selectedHero != Parameters::Hero::Mage)
+    {
+        checkNPC(Parameters::elf);
+    }
+
+    if (Parameters::selectedHero != Parameters::Hero::Knight)
+    {
+        checkNPC(Parameters::knight);
+    }
+
+    return nearestNPC;
+}
+
+static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
+{
+    std::string heroName =
+        Parameters::getSelectedHeroName();
+
+    // WIZARD
+    if (npc == &Parameters::wizard)
+    {
+        if (!dialogue.loadFromFile(
+            "Debug/res/dialogue/wizard_dialogue.txt",
+            "Wizard"))
+        {
+            return false;
+        }
+
+        dialogue.insertLine(4, heroName, "Huh?");
+        dialogue.insertLine(10, heroName, "Sure!");
+        dialogue.insertLine(13, heroName, heroName);
+
+        if (Parameters::wizardIntroductionComplete)
+        {
+            dialogue.limitLines(1);
+
+            dialogue.replaceLine(
+                0,
+                "Wizard",
+                "Meet me at the edge of town when you're ready!"
+            );
+        }
+
+        if (Parameters::selectedHero ==
+            Parameters::Hero::Engineer)
+        {
+            dialogue.replaceLine(
+                14, "Wizard", "Bruh. Whatever...");
+        }
+        else
+        {
+            dialogue.replaceLine(
+                14,
+                "Wizard",
+                heroName + "! What a marvellous name!"
+            );
+        }
+    }
+
+    // SKOCH
+    else if (npc == &Parameters::orc)
+    {
+        if (!dialogue.loadFromFile(
+            "Debug/res/dialogue/skoch_dialogue.txt",
+            "Skoch Onderox"))
+        {
+            return false;
+        }
+
+        dialogue.limitLines(7);
+
+        dialogue.insertLine(
+            1, heroName, "Not particularly?");
+
+        dialogue.insertLine(
+            7,
+            heroName,
+            "Well I can't help much with the other things "
+            "but I can maybe find you a bandage for that toe."
+        );
+        if (Parameters::skochQuest ==
+            Parameters::QuestStage::InProgress)
+        {
+            dialogue.limitLines(1);
+
+            dialogue.replaceLine(
+                0,
+                "Skoch Onderox",
+                "Any luck finding a bandage for my toe?"
+            );
+        }
+    }
+
+    // DAVEQUAVIOUS
+    else if (npc == &Parameters::davequavious)
+    {
+        if (!dialogue.loadFromFile(
+            "Debug/res/dialogue/davequavious_dialogue.txt",
+            "Davequavious Buckfast"))
+        {
+            return false;
+        }
+
+        dialogue.limitLines(4);
+
+        dialogue.insertLine(
+            3, heroName, "What happened?");
+
+        dialogue.insertLine(
+            5, heroName, "Sure thing!");
+
+        if (Parameters::davequaviousQuest ==
+            Parameters::QuestStage::InProgress)
+        {
+            dialogue.limitLines(1);
+
+            dialogue.replaceLine(
+                0,
+                "Davequavious Buckfast",
+                "Have you managed to get that cog yet?"
+            );
+        }
+    }
+
+    // FAIRY
+    else if (npc == &Parameters::elf)
+    {
+        if (!dialogue.loadFromFile(
+            "Debug/res/dialogue/fairy_dialogue.txt",
+            "Fairy"))
+        {
+            return false;
+        }
+
+        dialogue.limitLines(4);
+
+        dialogue.insertLine(
+            2, heroName, "Of course, what do you need?");
+
+        dialogue.insertLine(
+            4, heroName, "...oh!");
+
+        if (Parameters::fairyQuest ==
+            Parameters::QuestStage::InProgress)
+        {
+            dialogue.limitLines(1);
+
+            dialogue.replaceLine(
+                0,
+                "Fairy",
+                "Have you given the antidote to the patient yet?"
+            );
+        }
+    }
+
+    // DARK ELF
+    else if (npc == &Parameters::knight)
+    {
+        if (!dialogue.loadFromFile(
+            "Debug/res/dialogue/knight_dialogue.txt",
+            "Dark Elf"))
+        {
+            return false;
+        }
+
+        dialogue.limitLines(4);
+
+        dialogue.insertLine(
+            1, heroName, "What happened?");
+
+        dialogue.insertLine(
+            4,
+            heroName,
+            "That's what I'm doing! Why don't you join me? "
+            "We have a better chance if we work together."
+        );
+
+        if (Parameters::knightQuest ==
+            Parameters::QuestStage::InProgress)
+        {
+            dialogue.limitLines(1);
+
+            dialogue.replaceLine(
+                0,
+                "Dark Elf",
+                "Are you ready to prove yourself?"
+            );
+        }
+    }
+    else
+    {
+        return false;
+    }
+
+    // Start the conversation
+    dialogue.start();
+
+    Parameters::dialogueOpen = dialogue.isActive();
+    Parameters::dialogueText = dialogue.getVisibleLine();
+    Parameters::dialogueSpeaker = dialogue.getCurrentSpeaker();
+
+    if (!dialogue.isActive())
+    {
+        return false;
+    }
+
+    Parameters::gameState = Parameters::GameState::Dialogue;
+
+    return true;
+}
+
+static void completeNPCConversation(NPC* npc)
+{
+    if (npc == nullptr)
+    {
+        return;
+    }
+
+    if (npc == &Parameters::wizard)
+    {
+        Parameters::wizardIntroductionComplete = true;
+    }
+
+    else if (npc == &Parameters::orc)
+    {
+        if (Parameters::skochQuest ==
+            Parameters::QuestStage::NotStarted)
+        {
+            Parameters::skochQuest =
+                Parameters::QuestStage::InProgress;
+        }
+    }
+
+    else if (npc == &Parameters::davequavious)
+    {
+        if (Parameters::davequaviousQuest ==
+            Parameters::QuestStage::NotStarted)
+        {
+            Parameters::davequaviousQuest =
+                Parameters::QuestStage::InProgress;
+        }
+    }
+
+    else if (npc == &Parameters::elf)
+    {
+        if (Parameters::fairyQuest ==
+            Parameters::QuestStage::NotStarted)
+        {
+            Parameters::fairyQuest =
+                Parameters::QuestStage::InProgress;
+        }
+    }
+
+    else if (npc == &Parameters::knight)
+    {
+        if (Parameters::knightQuest ==
+            Parameters::QuestStage::NotStarted)
+        {
+            Parameters::knightQuest =
+                Parameters::QuestStage::InProgress;
+        }
+    }
+}
+
 int main()
 {
 
@@ -608,6 +913,7 @@ int main()
 
     Dialogue dialogue;
 
+    NPC* activeDialogueNPC = nullptr;
 
     // move player to PlayerSpawn object
     for (const auto& layer : Parameters::villageMap.getLayers())
@@ -763,6 +1069,22 @@ int main()
                     titleMenu.reset();
                     characterMenu.reset();
 
+                    Parameters::skochQuest =
+                        Parameters::QuestStage::NotStarted;
+
+                    Parameters::davequaviousQuest =
+                        Parameters::QuestStage::NotStarted;
+
+                    Parameters::fairyQuest =
+                        Parameters::QuestStage::NotStarted;
+
+                    Parameters::knightQuest =
+                        Parameters::QuestStage::NotStarted;
+
+                    Parameters::wizardIntroductionComplete = false;
+
+                    activeDialogueNPC = nullptr;
+
                     Parameters::gameState =
                     Parameters::GameState::CharacterSelection;
                 }
@@ -787,12 +1109,16 @@ int main()
                         dialogue.advance();
 
                         Parameters::dialogueOpen = dialogue.isActive();
-                        Parameters::dialogueText = dialogue.getCurrentLine();
+                        Parameters::dialogueText = dialogue.getVisibleLine();
                         Parameters::dialogueSpeaker = dialogue.getCurrentSpeaker();
 
                         // Return to exploration when dialogue finishes
                         if (!dialogue.isActive())
                         {
+                            completeNPCConversation(activeDialogueNPC);
+
+                            activeDialogueNPC = nullptr;
+
                             Parameters::gameState =
                                 Parameters::GameState::Exploration;
                         }
@@ -804,6 +1130,8 @@ int main()
                         Parameters::dialogueOpen = false;
                         Parameters::dialogueText.clear();
                         Parameters::dialogueSpeaker.clear();
+
+                        activeDialogueNPC = nullptr;
 
                         Parameters::gameState =
                             Parameters::GameState::Exploration;
@@ -919,7 +1247,11 @@ int main()
                 break;
 
             case Parameters::GameState::Dialogue:
-                // Freeze gameplay while a conversation is active
+                dialogue.update(dt);
+
+                Parameters::dialogueText =
+                    dialogue.getVisibleLine();
+
                 break;
 
             default:
@@ -929,18 +1261,9 @@ int main()
 
         Parameters::showInteract = false;
 
-        float dx =
-            Parameters::player.getPosition().x -
-            Parameters::wizard.getPosition().x;
+        NPC* nearbyNPC = findNearbyNPC();
 
-        float dy =
-            Parameters::player.getPosition().y -
-            Parameters::wizard.getPosition().y;
-
-        float distance =
-            std::sqrt(dx * dx + dy * dy);
-
-        if (distance < 80.f)
+        if (nearbyNPC != nullptr)
         {
             Parameters::showInteract = true;
         }
@@ -968,112 +1291,69 @@ int main()
             !Parameters::STARTCOMBAT &&
             interactPressed)
         {
-            // Wizard diaglogue check
-            if (Parameters::currentMap ==
-                Parameters::MapType::Village)
+            // NPC interaction
+            if (nearbyNPC != nullptr)
             {
-                if (Parameters::player.getGlobalBounds()
-                    .intersects(
-                        Parameters::wizard.getGlobalBounds()))
+                if (startNPCDialogue(dialogue, nearbyNPC))
                 {
-                    if (!dialogue.isActive())
+                    activeDialogueNPC = nearbyNPC;
+                    interactPressed = false;
+                }
+            }
+
+            if (Parameters::gameState ==
+                Parameters::GameState::Exploration)
+            {
+
+                // Village -> Forest
+                if (Parameters::currentMap ==
+                    Parameters::MapType::Village)
+                {
+                    if (Parameters::player.getGlobalBounds()
+                        .intersects(Parameters::toForestRect))
                     {
-                        if (dialogue.loadFromFile(
-                            "Debug/res/dialogue/wizard_dialogue.txt",
-                            "Wizard"))
-                        {
-                            // Insert player responses
-                            // Get the selected character's name
-                            std::string heroName =
-                                Parameters::getSelectedHeroName();
-
-                            // Insert player responses
-                            dialogue.insertLine(4, heroName, "Huh?");
-                            dialogue.insertLine(10, heroName, "Sure!");
-
-                            // Player introduces themselves
-                            dialogue.insertLine(13, heroName, heroName);
-
-                            // Wizard reacts to the player's name
-                            if (Parameters::selectedHero == Parameters::Hero::Engineer)
-                            {
-                                dialogue.replaceLine(
-                                    14,
-                                    "Wizard",
-                                    "Bruh. Whatever..."
-                                );
-                            }
-                            else
-                            {
-                                dialogue.replaceLine(
-                                    14,
-                                    "Wizard",
-                                    heroName + "! What a marvellous name!"
-                                );
-                            }
-
-                            dialogue.start();
-
-                            Parameters::dialogueOpen = dialogue.isActive();
-                            Parameters::dialogueText = dialogue.getCurrentLine();
-                            Parameters::dialogueSpeaker = dialogue.getCurrentSpeaker();
-
-                            Parameters::gameState =
-                                Parameters::GameState::Dialogue;
-                        }
+                        loadForestMap();
                     }
                 }
-            }
 
-            // Village -> Forest
-            if (Parameters::currentMap ==
-                Parameters::MapType::Village)
-            {
-                if (Parameters::player.getGlobalBounds()
-                    .intersects(Parameters::toForestRect))
+                // Forest -> Village
+                if (Parameters::currentMap ==
+                    Parameters::MapType::Forest)
                 {
-                    loadForestMap();
+                    if (Parameters::player.getGlobalBounds()
+                        .intersects(Parameters::toVillageRect))
+                    {
+                        loadVillageMap();
+                    }
                 }
-            }
 
-            // Forest -> Village
-            if (Parameters::currentMap ==
-                Parameters::MapType::Forest)
-            {
-                if (Parameters::player.getGlobalBounds()
-                    .intersects(Parameters::toVillageRect))
+                // Village -> House
+                if (Parameters::currentMap ==
+                    Parameters::MapType::Village)
                 {
-                    loadVillageMap();
+                    if (Parameters::player.getGlobalBounds()
+                        .intersects(Parameters::toHouseRect))
+                    {
+                        loadHouseMap();
+                    }
                 }
-            }
-
-            // Village -> House
-            if (Parameters::currentMap ==
-                Parameters::MapType::Village)
-            {
-                if (Parameters::player.getGlobalBounds()
-                    .intersects(Parameters::toHouseRect))
+                // House -> Village
+                if (Parameters::currentMap ==
+                    Parameters::MapType::House)
                 {
-                    loadHouseMap();
+                    if (Parameters::player.getGlobalBounds()
+                        .intersects(Parameters::toVillageRect))
+                    {
+                        loadVillageMap();
+                    }
                 }
-            }
-            // House -> Village
-            if (Parameters::currentMap ==
-                Parameters::MapType::House)
-            {
-                if (Parameters::player.getGlobalBounds()
-                    .intersects(Parameters::toVillageRect))
+                if (Parameters::dialogueOpen &&
+                    sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
                 {
-                    loadVillageMap();
+                    Parameters::dialogueOpen = false;
                 }
-            }
-            if (Parameters::dialogueOpen &&
-                sf::Keyboard::isKeyPressed(sf::Keyboard::Escape))
-            {
-                Parameters::dialogueOpen = false;
             }
         }
-
 		//Get current map dimensions
 		float mapWidth = Parameters::villageMap.getTileCount().x *
 			Parameters::villageMap.getTileSize().x;

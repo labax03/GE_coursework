@@ -39,6 +39,8 @@ void Dialogue::start()
 {
     currentLine = 0;
     active = !dialogueLines.empty();
+
+    resetTypewriter();
 }
 
 void Dialogue::advance()
@@ -48,11 +50,22 @@ void Dialogue::advance()
         return;
     }
 
+    // Reveal the full line before advancing
+    if (!isLineComplete())
+    {
+        revealFullLine();
+        return;
+    }
+
     currentLine++;
 
     if (currentLine >= static_cast<int>(dialogueLines.size()))
     {
         close();
+    }
+    else
+    {
+        resetTypewriter();
     }
 }
 
@@ -60,6 +73,8 @@ void Dialogue::close()
 {
     active = false;
     currentLine = 0;
+
+    resetTypewriter();
 }
 
 bool Dialogue::isActive() const
@@ -118,4 +133,51 @@ void Dialogue::replaceLine(
 
     dialogueLines[index].speaker = speaker;
     dialogueLines[index].text = text;
+}
+
+void Dialogue::limitLines(int count)
+{
+    if (count >= 0 &&
+        count < static_cast<int>(dialogueLines.size()))
+    {
+        dialogueLines.resize(count);
+    }
+}
+
+void Dialogue::update(float dt)
+{
+    if (!active || isLineComplete())
+    {
+        return;
+    }
+
+    typewriterTimer += dt;
+
+    while (typewriterTimer >= typewriterSpeed &&
+        !isLineComplete())
+    {
+        typewriterTimer -= typewriterSpeed;
+        visibleCharacters++;
+    }
+}
+
+void Dialogue::resetTypewriter()
+{
+    typewriterTimer = 0.f;
+    visibleCharacters = 0;
+}
+
+void Dialogue::revealFullLine()
+{
+    visibleCharacters = getCurrentLine().size();
+}
+
+bool Dialogue::isLineComplete() const
+{
+    return visibleCharacters >= getCurrentLine().size();
+}
+
+std::string Dialogue::getVisibleLine() const
+{
+    return getCurrentLine().substr(0, visibleCharacters);
 }

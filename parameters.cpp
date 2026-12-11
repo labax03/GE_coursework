@@ -57,6 +57,20 @@
     Parameters::Hero Parameters::selectedHero =
     Parameters::Hero::Engineer;
 
+    Parameters::QuestStage Parameters::skochQuest =
+        Parameters::QuestStage::NotStarted;
+
+    Parameters::QuestStage Parameters::davequaviousQuest =
+        Parameters::QuestStage::NotStarted;
+
+    Parameters::QuestStage Parameters::fairyQuest =
+        Parameters::QuestStage::NotStarted;
+
+    Parameters::QuestStage Parameters::knightQuest =
+        Parameters::QuestStage::NotStarted;
+
+    bool Parameters::wizardIntroductionComplete = false;
+
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
     bool Parameters::STARTCOMBAT = false;
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION ^^^

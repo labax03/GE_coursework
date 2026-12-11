@@ -37,6 +37,21 @@ struct Parameters {
     static Hero selectedHero;
     static std::string getSelectedHeroName();
 
+    enum class QuestStage
+    {
+        NotStarted,
+        InProgress,
+        Completed,
+        Recruited
+    };
+
+    static QuestStage skochQuest;
+    static QuestStage davequaviousQuest;
+    static QuestStage fairyQuest;
+    static QuestStage knightQuest;
+
+    static bool wizardIntroductionComplete;
+
     static GameState gameState;
 
     static MapType currentMap;
