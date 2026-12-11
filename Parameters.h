@@ -5,6 +5,9 @@
 #include "NPC.h"
 #include "player.h"
 
+class Party;
+class Inventory;
+
 struct Parameters {
 
     enum class MapType
@@ -36,6 +39,13 @@ struct Parameters {
 
     static Hero selectedHero;
     static std::string getSelectedHeroName();
+    static std::string getHeroName(Hero hero);
+    static std::string getHeroClass(Hero hero);
+    static Party party;
+    static Inventory inventory;
+    static int gold;
+
+    static bool recruitHero(Hero hero);
 
     enum class QuestStage
     {
@@ -48,7 +58,9 @@ struct Parameters {
     static QuestStage skochQuest;
     static QuestStage davequaviousQuest;
     static QuestStage fairyQuest;
+    static bool fairyAway;
     static QuestStage knightQuest;
+    static bool knightChallengeWon;
 
     static bool wizardIntroductionComplete;
 
@@ -96,6 +108,7 @@ struct Parameters {
     static sf::FloatRect toForestRect;
     static sf::FloatRect toVillageRect;
     static sf::FloatRect toHouseRect;
+    static sf::FloatRect shopRect;
 
     static sf::Font font;
     static sf::Text interactText;

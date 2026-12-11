@@ -181,3 +181,26 @@ std::string Dialogue::getVisibleLine() const
 {
     return getCurrentLine().substr(0, visibleCharacters);
 }
+
+void Dialogue::skipLines(int count)
+{
+    if (count <= 0)
+    {
+        return;
+    }
+
+    if (count >= static_cast<int>(dialogueLines.size()))
+    {
+        dialogueLines.clear();
+    }
+    else
+    {
+        dialogueLines.erase(
+            dialogueLines.begin(),
+            dialogueLines.begin() + count
+        );
+    }
+
+    currentLine = 0;
+    resetTypewriter();
+}

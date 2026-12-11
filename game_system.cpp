@@ -10,6 +10,8 @@
 #include "combat.h"
 #include "Menu.h"
 #include "Dialogue.h"
+#include "Party.h"
+#include "Inventory.h"
 
 /// <summary>/// /// </summary>
 
@@ -153,23 +155,31 @@ void GameSystems::render(sf::RenderWindow& window)
     // Background
     window.draw(Parameters::backgroundSprite);
 
-    // Display non-selected heroes in the village
+    // Display heroes who have not joined the party
     if (Parameters::currentMap ==
         Parameters::MapType::Village)
     {
-        if (Parameters::selectedHero != Parameters::Hero::Tank)
+        if (!Parameters::party.hasMember(
+            Parameters::Hero::Tank))
         {
             window.draw(Parameters::orc);
         }
-        if (Parameters::selectedHero != Parameters::Hero::Engineer)
+
+        if (!Parameters::party.hasMember(
+            Parameters::Hero::Engineer))
         {
             window.draw(Parameters::davequavious);
         }
-        if (Parameters::selectedHero != Parameters::Hero::Mage)
+
+        if (!Parameters::party.hasMember(
+            Parameters::Hero::Mage) &&
+            !Parameters::fairyAway)
         {
             window.draw(Parameters::elf);
         }
-        if (Parameters::selectedHero != Parameters::Hero::Knight)
+
+        if (!Parameters::party.hasMember(
+            Parameters::Hero::Knight))
         {
             window.draw(Parameters::knight);
         }
@@ -243,7 +253,16 @@ void GameSystems::render(sf::RenderWindow& window)
             )
         );
 
-        dialogueText.setPosition(52.f, 430.f);
+        if (Parameters::dialogueSpeaker.empty())
+        {
+            dialogueText.setStyle(sf::Text::Italic);
+            dialogueText.setPosition(52.f, 395.f);
+        }
+        else
+        {
+            dialogueText.setStyle(sf::Text::Regular);
+            dialogueText.setPosition(52.f, 430.f);
+        }
 
         sf::Text speakerText;
 
@@ -309,6 +328,7 @@ void updateMapBoundaries()
 void loadForestMap()
 {
     Parameters::collisionRects.clear();
+    Parameters::shopRect = sf::FloatRect();
 
     Parameters::villageMap.load(
         "Debug/res/forest_map/forest_map.tmx");
@@ -539,6 +559,16 @@ void loadVillageMap()
                         object.getAABB().height
                     };
                 }
+                if (object.getName() == "shop")
+                {
+                    Parameters::shopRect =
+                    {
+                        object.getPosition().x,
+                        object.getPosition().y,
+                        object.getAABB().width,
+                        object.getAABB().height
+                    };
+                }
             }
         }
     }
@@ -565,6 +595,13 @@ void loadVillageMap()
     }
 }
 void GameSystems::COMBAT() {
+}
+static bool isNearShop()
+{
+    return Parameters::currentMap ==
+        Parameters::MapType::Village &&
+        Parameters::player.getGlobalBounds()
+        .intersects(Parameters::shopRect);
 }
 
 static NPC* findNearbyNPC()
@@ -598,28 +635,62 @@ static NPC* findNearbyNPC()
     // Wizard is always available
     checkNPC(Parameters::wizard);
 
-    // Only check heroes that are not the player
-    if (Parameters::selectedHero != Parameters::Hero::Tank)
+    // Only check heroes who have not joined the party
+    if (!Parameters::party.hasMember(
+        Parameters::Hero::Tank))
     {
         checkNPC(Parameters::orc);
     }
 
-    if (Parameters::selectedHero != Parameters::Hero::Engineer)
+    if (!Parameters::party.hasMember(
+        Parameters::Hero::Engineer))
     {
         checkNPC(Parameters::davequavious);
     }
 
-    if (Parameters::selectedHero != Parameters::Hero::Mage)
+    if (!Parameters::party.hasMember(
+        Parameters::Hero::Mage))
     {
         checkNPC(Parameters::elf);
     }
 
-    if (Parameters::selectedHero != Parameters::Hero::Knight)
+    if (!Parameters::party.hasMember(
+        Parameters::Hero::Knight))
     {
         checkNPC(Parameters::knight);
     }
 
     return nearestNPC;
+}
+
+static void checkQuestItems(NPC* npc)
+{
+    if (npc == &Parameters::orc)
+    {
+        if (Parameters::skochQuest ==
+            Parameters::QuestStage::InProgress)
+        {
+            if (Parameters::inventory.removeItem(
+                ItemType::Bandage))
+            {
+                Parameters::skochQuest =
+                    Parameters::QuestStage::Completed;
+            }
+        }
+    }
+    else if (npc == &Parameters::davequavious)
+    {
+        if (Parameters::davequaviousQuest ==
+            Parameters::QuestStage::InProgress)
+        {
+            if (Parameters::inventory.removeItem(
+                ItemType::Cog))
+            {
+                Parameters::davequaviousQuest =
+                    Parameters::QuestStage::Completed;
+            }
+        }
+    }
 }
 
 static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
@@ -678,18 +749,20 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
             return false;
         }
 
-        dialogue.limitLines(7);
+        checkQuestItems(npc);
 
-        dialogue.insertLine(
-            1, heroName, "Not particularly?");
-
-        dialogue.insertLine(
-            7,
-            heroName,
-            "Well I can't help much with the other things "
-            "but I can maybe find you a bandage for that toe."
-        );
         if (Parameters::skochQuest ==
+            Parameters::QuestStage::Completed)
+        {
+            dialogue.skipLines(7);
+
+            dialogue.insertLine(
+                0,
+                heroName,
+                "Here's a bandage for that toe!"
+            );
+        }
+        else if (Parameters::skochQuest ==
             Parameters::QuestStage::InProgress)
         {
             dialogue.limitLines(1);
@@ -698,6 +771,30 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
                 0,
                 "Skoch Onderox",
                 "Any luck finding a bandage for my toe?"
+            );
+        }
+        else
+        {
+            dialogue.limitLines(7);
+
+            dialogue.insertLine(
+                1,
+                "",
+                "You take a closer look at the house. "
+                "You can tell it once resembled a house. "
+                "Since he told you that was the case."
+            );
+
+            dialogue.insertLine(
+                2,
+                heroName,
+                "Not particularly?"
+            );
+
+            dialogue.insertLine(
+                8,
+                heroName,
+                "Well I can't help much with the other things but I can maybe find you a bandage for that toe."
             );
         }
     }
@@ -712,15 +809,26 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
             return false;
         }
 
-        dialogue.limitLines(4);
-
-        dialogue.insertLine(
-            3, heroName, "What happened?");
-
-        dialogue.insertLine(
-            5, heroName, "Sure thing!");
+        checkQuestItems(npc);
 
         if (Parameters::davequaviousQuest ==
+            Parameters::QuestStage::Completed)
+        {
+            dialogue.skipLines(4);
+
+            dialogue.insertLine(
+                2,
+                "",
+                "Davequavious smoulders at you."
+            );
+
+            dialogue.insertLine(
+                3,
+                "",
+                "I guess that's what he meant by *handsomely*"
+            );
+        }
+        else if (Parameters::davequaviousQuest ==
             Parameters::QuestStage::InProgress)
         {
             dialogue.limitLines(1);
@@ -730,6 +838,16 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
                 "Davequavious Buckfast",
                 "Have you managed to get that cog yet?"
             );
+        }
+        else
+        {
+            dialogue.limitLines(4);
+
+            dialogue.insertLine(
+                3, heroName, "What happened?");
+
+            dialogue.insertLine(
+                5, heroName, "Sure thing!");
         }
     }
 
@@ -743,26 +861,40 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
             return false;
         }
 
-        dialogue.limitLines(4);
+        dialogue.insertLine(
+            2,
+            heroName,
+            "Of course, what do you need?"
+        );
 
         dialogue.insertLine(
-            2, heroName, "Of course, what do you need?");
+            4,
+            heroName,
+            "...oh!"
+        );
+
+        dialogue.insertLine(6, "", "...");
+        dialogue.insertLine(7, "", "...");
+        dialogue.insertLine(8, "", "...");
 
         dialogue.insertLine(
-            4, heroName, "...oh!");
+            9,
+            "",
+            "You give the antidote to the sick citizen."
+        );
 
-        if (Parameters::fairyQuest ==
-            Parameters::QuestStage::InProgress)
-        {
-            dialogue.limitLines(1);
+        dialogue.insertLine(
+            11,
+            "Sick Citizen",
+            "Thank you ma'am I really did not have the money to pay those medical bills."
+        );
 
-            dialogue.replaceLine(
-                0,
-                "Eliza Tinkletoes",
-                "Have you given the antidote to the patient yet?"
-            );
-        }
-    }
+        dialogue.insertLine(
+            13,
+            heroName,
+            "Wow it worked! What did you put in this? It could help me on my journey."
+        );
+}
 
     // DARK ELF
     else if (npc == &Parameters::knight)
@@ -774,19 +906,23 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
             return false;
         }
 
-        dialogue.limitLines(4);
-
-        dialogue.insertLine(
-            1, heroName, "What happened?");
-
-        dialogue.insertLine(
-            4,
-            heroName,
-            "That's what I'm doing! Why don't you join me? "
-            "We have a better chance if we work together."
-        );
-
         if (Parameters::knightQuest ==
+            Parameters::QuestStage::Completed)
+        {
+            if (Parameters::knightChallengeWon)
+            {
+                // Winning dialogue
+                dialogue.skipLines(4);
+                dialogue.limitLines(2);
+            }
+            else
+            {
+                // Losing dialogue
+                dialogue.skipLines(6);
+                dialogue.limitLines(2);
+            }
+        }
+        else if (Parameters::knightQuest ==
             Parameters::QuestStage::InProgress)
         {
             dialogue.limitLines(1);
@@ -795,6 +931,20 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
                 0,
                 "Siri S. Biznus",
                 "Are you ready to prove yourself?"
+            );
+        }
+        else
+        {
+            dialogue.limitLines(4);
+
+            dialogue.insertLine(
+                1, heroName, "What happened?");
+
+            dialogue.insertLine(
+                4,
+                heroName,
+                "That's what I'm doing! Why don't you join me? "
+                "We have a better chance if we work together."
             );
         }
     }
@@ -820,6 +970,48 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     return true;
 }
 
+static void updateFairySequence(
+    Dialogue& dialogue,
+    NPC* npc)
+{
+    if (npc != &Parameters::elf ||
+        !dialogue.isActive())
+    {
+        return;
+    }
+
+    bool waiting =
+        dialogue.getCurrentSpeaker().empty() &&
+        dialogue.getCurrentLine() == "...";
+
+    if (waiting)
+    {
+        Parameters::fairyAway = true;
+
+        if (Parameters::fairyQuest ==
+            Parameters::QuestStage::NotStarted)
+        {
+            Parameters::inventory.addItem(
+                ItemType::Antidote
+            );
+
+            Parameters::fairyQuest =
+                Parameters::QuestStage::InProgress;
+        }
+    }
+    else if (Parameters::fairyAway)
+    {
+        Parameters::fairyAway = false;
+
+        if (Parameters::inventory.removeItem(
+            ItemType::Antidote))
+        {
+            Parameters::fairyQuest =
+                Parameters::QuestStage::Completed;
+        }
+    }
+}
+
 static void completeNPCConversation(NPC* npc)
 {
     if (npc == nullptr)
@@ -830,46 +1022,45 @@ static void completeNPCConversation(NPC* npc)
     if (npc == &Parameters::wizard)
     {
         Parameters::wizardIntroductionComplete = true;
+        return;
     }
 
-    else if (npc == &Parameters::orc)
+    Parameters::QuestStage* quest = nullptr;
+    Parameters::Hero hero = Parameters::selectedHero;
+
+    if (npc == &Parameters::orc)
     {
-        if (Parameters::skochQuest ==
-            Parameters::QuestStage::NotStarted)
-        {
-            Parameters::skochQuest =
-                Parameters::QuestStage::InProgress;
-        }
+        quest = &Parameters::skochQuest;
+        hero = Parameters::Hero::Tank;
     }
-
     else if (npc == &Parameters::davequavious)
     {
-        if (Parameters::davequaviousQuest ==
-            Parameters::QuestStage::NotStarted)
-        {
-            Parameters::davequaviousQuest =
-                Parameters::QuestStage::InProgress;
-        }
+        quest = &Parameters::davequaviousQuest;
+        hero = Parameters::Hero::Engineer;
     }
-
     else if (npc == &Parameters::elf)
     {
-        if (Parameters::fairyQuest ==
-            Parameters::QuestStage::NotStarted)
-        {
-            Parameters::fairyQuest =
-                Parameters::QuestStage::InProgress;
-        }
+        quest = &Parameters::fairyQuest;
+        hero = Parameters::Hero::Mage;
     }
-
     else if (npc == &Parameters::knight)
     {
-        if (Parameters::knightQuest ==
-            Parameters::QuestStage::NotStarted)
-        {
-            Parameters::knightQuest =
-                Parameters::QuestStage::InProgress;
-        }
+        quest = &Parameters::knightQuest;
+        hero = Parameters::Hero::Knight;
+    }
+
+    if (quest == nullptr)
+    {
+        return;
+    }
+
+    if (*quest == Parameters::QuestStage::NotStarted)
+    {
+        *quest = Parameters::QuestStage::InProgress;
+    }
+    else if (*quest == Parameters::QuestStage::Completed)
+    {
+        Parameters::recruitHero(hero);
     }
 }
 
@@ -910,6 +1101,7 @@ int main()
     TitleMenu titleMenu(window);
     PauseMenu pauseMenu(window);
     CharacterMenu characterMenu(window);
+    ShopMenu shopMenu(window);
 
     Dialogue dialogue;
 
@@ -965,6 +1157,18 @@ int main()
                         object.getAABB().height
                     };
                 }
+
+                if (object.getName() == "shop")
+                {
+                    Parameters::shopRect =
+                    {
+                        object.getPosition().x,
+                        object.getPosition().y,
+                        object.getAABB().width,
+                        object.getAABB().height
+                    };
+                }
+
                 if (object.getName() == "DavequaviousSpawn")
                 {
                     Parameters::davequavious.setPosition(
@@ -1078,8 +1282,12 @@ int main()
                     Parameters::fairyQuest =
                         Parameters::QuestStage::NotStarted;
 
+                    Parameters::fairyAway = false;
+
                     Parameters::knightQuest =
                         Parameters::QuestStage::NotStarted;
+
+                    Parameters::knightChallengeWon = false;
 
                     Parameters::wizardIntroductionComplete = false;
 
@@ -1098,6 +1306,14 @@ int main()
                 continue;
             }
 
+            if (Parameters::gameState ==
+                Parameters::GameState::Shop)
+            {
+                shopMenu.handleEvent(event);
+
+                continue;
+            }
+
             // Handle dialogue input
             if (Parameters::gameState ==
                 Parameters::GameState::Dialogue)
@@ -1107,6 +1323,11 @@ int main()
                     if (event.key.code == sf::Keyboard::E)
                     {
                         dialogue.advance();
+
+                        updateFairySequence(
+                            dialogue,
+                            activeDialogueNPC
+                        );
 
                         Parameters::dialogueOpen = dialogue.isActive();
                         Parameters::dialogueText = dialogue.getVisibleLine();
@@ -1125,6 +1346,22 @@ int main()
                     }
                     else if (event.key.code == sf::Keyboard::Escape)
                     {
+                        if (activeDialogueNPC == &Parameters::elf)
+                        {
+                            Parameters::fairyAway = false;
+
+                            if (Parameters::fairyQuest !=
+                                Parameters::QuestStage::Recruited)
+                            {
+                                Parameters::inventory.removeItem(
+                                    ItemType::Antidote
+                                );
+
+                                Parameters::fairyQuest =
+                                    Parameters::QuestStage::NotStarted;
+                            }
+                        }
+
                         dialogue.close();
 
                         Parameters::dialogueOpen = false;
@@ -1229,6 +1466,20 @@ int main()
             continue;
         }
 
+        if (Parameters::gameState ==
+            Parameters::GameState::Shop)
+        {
+            shopMenu.update(dt);
+
+            window.clear();
+
+            shopMenu.render();
+
+            window.display();
+
+            continue;
+        }
+
         //Update game systems based on pause state
         if (Parameters::STARTCOMBAT)
         {
@@ -1263,7 +1514,7 @@ int main()
 
         NPC* nearbyNPC = findNearbyNPC();
 
-        if (nearbyNPC != nullptr)
+        if (nearbyNPC != nullptr || isNearShop())
         {
             Parameters::showInteract = true;
         }
@@ -1302,6 +1553,18 @@ int main()
             !Parameters::STARTCOMBAT &&
             interactPressed)
         {
+            if (isNearShop())
+            {
+                shopMenu.reset();
+
+                Parameters::gameState =
+                    Parameters::GameState::Shop;
+
+                interactPressed = false;
+
+                continue;
+            }
+
             // NPC interaction
             if (nearbyNPC != nullptr)
             {
@@ -1358,6 +1621,7 @@ int main()
                         loadVillageMap();
                     }
                 }
+
             }
         }
 		//Get current map dimensions

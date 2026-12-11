@@ -50,6 +50,7 @@ public:
     );
 
     void limitLines(int count);
+    void skipLines(int count);
 
 private:
     std::vector<DialogueLine> dialogueLines;

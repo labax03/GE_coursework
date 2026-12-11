@@ -69,6 +69,10 @@ public:
     void render() override;
     void handleEvent(const sf::Event& event) override;
 
+private:
+    std::string buildPartyDisplay() const;
+    std::string buildInventoryDisplay() const;
+
 protected:
     sf::RectangleShape mainBox;
     sf::RectangleShape optionsBox;
@@ -108,4 +112,38 @@ private:
     float previewAnimationTimer = 0.f;
     int previewFrame = 0;
     sf::CircleShape pointer;
+};
+
+// SHOP MENU
+
+class ShopMenu : public Menu
+{
+public:
+
+    ShopMenu(sf::RenderWindow& window);
+
+    void update(const float& dt) override;
+
+    void render() override;
+
+    void handleEvent(const sf::Event& event) override;
+
+    void reset();
+
+private:
+
+    sf::RectangleShape mainBox;
+    sf::RectangleShape optionsBox;
+    sf::RectangleShape contextBox;
+
+    sf::Text title;
+    sf::Text options;
+    sf::Text context;
+    sf::Text goldText;
+    sf::Text message;
+    sf::Text controls;
+
+    sf::CircleShape pointer;
+
+    void purchaseItem();
 };

@@ -1,6 +1,8 @@
 #include <iostream>
 #include "Menu.h"
 #include "Parameters.h"
+#include "Party.h"
+#include "Inventory.h"
 
 // BASE MENU
 
@@ -192,10 +194,80 @@ PauseMenu::PauseMenu(sf::RenderWindow& window) : Menu(window) {
 
 	title = createText("Menu", 24);
 	options = createText("Party\n\nItems\n\nSave Slots\n\nSettings\n\nQuit", 20);
-	context = createText("Party Stats", 24);
+	context = createText("Party Members", 18);
 
 	pointer = createPointer();
 	optionCount = 5;
+}
+
+std::string PauseMenu::buildPartyDisplay() const
+{
+	std::string display = "Party Members: ";
+
+	display += std::to_string(
+		Parameters::party.getMemberCount());
+
+	display += "/4\n\n";
+	display += "Gold: ";
+	display += std::to_string(Parameters::gold);
+	display += "\n\n";
+
+	const auto& members =
+		Parameters::party.getMembers();
+
+	for (std::size_t i = 0; i < members.size(); i++)
+	{
+		display += Parameters::getHeroName(members[i]);
+
+		if (i == 0)
+		{
+			display += " (Leader)";
+		}
+
+		display += "\nClass: ";
+		display += Parameters::getHeroClass(members[i]);
+		display += "\n\n";
+	}
+
+	for (int i = Parameters::party.getMemberCount();
+		i < 4; i++)
+	{
+		display += "Empty Slot\n\n";
+	}
+
+	return display;
+}
+
+std::string PauseMenu::buildInventoryDisplay() const
+{
+	std::string display = "Inventory\n\n";
+
+	display += "Gold: ";
+	display += std::to_string(Parameters::gold);
+	display += "\n\n";
+
+	const auto& items =
+		Parameters::inventory.getItems();
+
+	if (items.empty())
+	{
+		display += "Your inventory is empty.";
+
+		return display;
+	}
+
+	for (const auto& item : items)
+	{
+		display += Inventory::getItemName(item.type);
+
+		display += " x";
+
+		display += std::to_string(item.quantity);
+
+		display += "\n\n";
+	}
+
+	return display;
 }
 
 void PauseMenu::update(const float& dt)
@@ -203,11 +275,11 @@ void PauseMenu::update(const float& dt)
 	switch (pointerPosition)
 	{
 	case 0:
-		context.setString("Party Stats");
+		context.setString(buildPartyDisplay());
 		break;
 
 	case 1:
-		context.setString("Items");
+		context.setString(buildInventoryDisplay());
 		break;
 
 	case 2:
@@ -483,6 +555,22 @@ void CharacterMenu::handleEvent(const sf::Event& event)
 
 			Parameters::player.selectCharacter(pointerPosition);
 
+			// Initialise the party with the selected hero
+			Parameters::party.initialise(Parameters::selectedHero);
+			Parameters::inventory.reset();
+
+			Parameters::gold = 100;
+
+			std::cout << "\n--- PARTY INITIALISED ---" << std::endl;
+
+			std::cout << "Party leader: "
+				<< Parameters::getSelectedHeroName()
+				<< std::endl;
+
+			std::cout << "Party members: "
+				<< Parameters::party.getMemberCount()
+				<< "/4" << std::endl;
+
 			Parameters::gameState =
 				Parameters::GameState::Exploration;
 		}
@@ -500,4 +588,195 @@ void CharacterMenu::reset()
 	pointerPosition = 0;
 	previewAnimationTimer = 0.f;
 	previewFrame = 0;
+}
+
+ShopMenu::ShopMenu(sf::RenderWindow& window)
+	: Menu(window)
+{
+	mainBox = createBox(960.f, 520.f);
+	optionsBox = createBox(360.f, 360.f);
+	contextBox = createBox(520.f, 360.f);
+
+	title = createText("Village Shop", 32);
+
+	options = createText(
+		"Bandage - 20 G\n\n"
+		"Cog - 50 G\n\n"
+		"Back",
+		20
+	);
+
+	context = createText("", 20);
+	goldText = createText("Gold: 100", 24);
+	message = createText("", 18);
+
+	controls = createText(
+		"UP / DOWN - Navigate    ENTER - Buy    ESC - Back",
+		16
+	);
+
+	goldText.setFillColor(sf::Color(255, 215, 0));
+
+	pointer = createPointer();
+
+	optionCount = 3;
+	pointerPosition = 0;
+}
+
+void ShopMenu::purchaseItem()
+{
+	ItemType item;
+	int price;
+
+	switch (pointerPosition)
+	{
+	case 0:
+		item = ItemType::Bandage;
+		price = 20;
+		break;
+
+	case 1:
+		item = ItemType::Cog;
+		price = 50;
+		break;
+
+	default:
+		return;
+	}
+
+	if (Parameters::gold < price)
+	{
+		message.setString("Not enough gold!");
+		message.setFillColor(sf::Color::Red);
+
+		return;
+	}
+
+	Parameters::inventory.addItem(item);
+
+	Parameters::gold -= price;
+
+	message.setString(
+		"Purchased " + Inventory::getItemName(item) + "!"
+	);
+
+	message.setFillColor(sf::Color::Green);
+}
+
+void ShopMenu::update(const float& dt)
+{
+	goldText.setString(
+		"Gold: " + std::to_string(Parameters::gold)
+	);
+
+	switch (pointerPosition)
+	{
+	case 0:
+
+		context.setString(
+			"Bandage\n\n"
+			"Price: 20 Gold\n\n"
+			"Owned: " +
+			std::to_string(
+				Parameters::inventory.getQuantity(
+					ItemType::Bandage))
+		);
+
+		break;
+
+	case 1:
+
+		context.setString(
+			"Cog\n\n"
+			"Price: 50 Gold\n\n"
+			"Owned: " +
+			std::to_string(
+				Parameters::inventory.getQuantity(
+					ItemType::Cog))
+		);
+
+		break;
+
+	case 2:
+		context.setString("Return to the village.");
+		break;
+	}
+
+	updatePointerPosition(
+		pointer,
+		67.f,
+		143.f,
+		Parameters::font.getLineSpacing(20) * 2.f
+	);
+}
+
+void ShopMenu::render()
+{
+	beginMenuRender();
+
+	mainBox.setPosition(32.f, 28.f);
+	optionsBox.setPosition(52.f, 110.f);
+	contextBox.setPosition(432.f, 110.f);
+
+	title.setPosition(52.f, 48.f);
+	goldText.setPosition(760.f, 55.f);
+
+	options.setPosition(82.f, 140.f);
+	context.setPosition(452.f, 140.f);
+
+	message.setPosition(52.f, 480.f);
+	controls.setPosition(52.f, 515.f);
+
+	window.draw(mainBox);
+	window.draw(optionsBox);
+	window.draw(contextBox);
+
+	window.draw(title);
+	window.draw(goldText);
+	window.draw(options);
+	window.draw(context);
+	window.draw(pointer);
+	window.draw(message);
+	window.draw(controls);
+
+	endMenuRender();
+}
+
+void ShopMenu::handleEvent(const sf::Event& event)
+{
+	Menu::handleEvent(event);
+
+	if (event.type != sf::Event::KeyPressed)
+	{
+		return;
+	}
+
+	if (event.key.code == sf::Keyboard::Enter)
+	{
+		if (pointerPosition == 2)
+		{
+			Parameters::gameState =
+				Parameters::GameState::Exploration;
+		}
+		else
+		{
+			purchaseItem();
+		}
+	}
+	else if (event.key.code == sf::Keyboard::Escape)
+	{
+		Parameters::gameState =
+			Parameters::GameState::Exploration;
+	}
+	else if (event.key.code == sf::Keyboard::Up ||
+		event.key.code == sf::Keyboard::Down)
+	{
+		message.setString("");
+	}
+}
+
+void ShopMenu::reset()
+{
+	pointerPosition = 0;
+	message.setString("");
 }

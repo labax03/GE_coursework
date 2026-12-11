@@ -3,6 +3,8 @@
 #include <tmxlite/Map.hpp>
 #include <tmxlite/ObjectGroup.hpp>
 #include "parameters.h"
+#include "Party.h"
+#include "Inventory.h"
 
     Player Parameters::player("davequavious");
     //sf::Sprite Parameters::player;
@@ -47,6 +49,7 @@
     sf::FloatRect Parameters::toForestRect;
     sf::FloatRect Parameters::toVillageRect;
     sf::FloatRect Parameters::toHouseRect;
+    sf::FloatRect Parameters::shopRect;
 
     Parameters::MapType Parameters::currentMap =
     Parameters::MapType::Village;
@@ -57,6 +60,11 @@
     Parameters::Hero Parameters::selectedHero =
     Parameters::Hero::Engineer;
 
+    Party Parameters::party;
+    Inventory Parameters::inventory;
+
+    int Parameters::gold = 100;
+
     Parameters::QuestStage Parameters::skochQuest =
         Parameters::QuestStage::NotStarted;
 
@@ -66,8 +74,12 @@
     Parameters::QuestStage Parameters::fairyQuest =
         Parameters::QuestStage::NotStarted;
 
+    bool Parameters::fairyAway = false;
+
     Parameters::QuestStage Parameters::knightQuest =
         Parameters::QuestStage::NotStarted;
+
+    bool Parameters::knightChallengeWon = false;
 
     bool Parameters::wizardIntroductionComplete = false;
 
@@ -77,7 +89,11 @@
 
     std::string Parameters::getSelectedHeroName()
     {
-        switch (selectedHero)
+        return getHeroName(selectedHero);
+    }
+    std::string Parameters::getHeroName(Hero hero)
+    {
+        switch (hero)
         {
         case Hero::Tank:
             return "Skoch Onderox";
@@ -94,4 +110,72 @@
         default:
             return "Unknown";
         }
+    }
+
+    std::string Parameters::getHeroClass(Hero hero)
+    {
+        switch (hero)
+        {
+        case Hero::Tank:
+            return "Tank";
+
+        case Hero::Engineer:
+            return "Engineer";
+
+        case Hero::Mage:
+            return "Mage";
+
+        case Hero::Knight:
+            return "Knight";
+
+        default:
+            return "Unknown";
+        }
+    }
+
+    bool Parameters::recruitHero(Hero hero)
+    {
+        QuestStage* quest = nullptr;
+
+        switch (hero)
+        {
+        case Hero::Tank:
+            quest = &skochQuest;
+            break;
+
+        case Hero::Engineer:
+            quest = &davequaviousQuest;
+            break;
+
+        case Hero::Mage:
+            quest = &fairyQuest;
+            break;
+
+        case Hero::Knight:
+            quest = &knightQuest;
+            break;
+
+        default:
+            return false;
+        }
+
+        // Only recruit heroes with completed quests
+        if (*quest != QuestStage::Completed)
+        {
+            return false;
+        }
+
+        // Add the hero to the party
+        if (!party.addMember(hero))
+        {
+            return false;
+        }
+
+        // Update the quest stage
+        *quest = QuestStage::Recruited;
+
+        // Add the recruited hero's gold to the party
+        gold += 100;
+
+        return true;
     }
