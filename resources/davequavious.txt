@@ -1,0 +1,17 @@
+100
+60
+7
+6
+12
+6
+14
+8
+###
+HP
+MP
+STR
+END
+DEX
+WIS
+INT
+CHR

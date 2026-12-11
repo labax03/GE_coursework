@@ -12,6 +12,18 @@ class NPC : public sf::Sprite {
 		int attack();
 		void recieveAttack(int damage);
 		void levelUp();
+
+		bool loadStats(const std::string& filepath);
+
+		int getHP() const;
+		int getMP() const;
+		int getMaxHP() const;
+		int getMaxMP() const;
+		int getAttribute(int index) const;
+
+		bool isAlive() const;
+		void restoreStats();
+
 	protected:
 		sf::IntRect _sprite;
 		sf::Texture spriteSheet;
@@ -19,13 +31,19 @@ class NPC : public sf::Sprite {
 		int row = 4;
 		float animationTimer = 0.f;
 
-		// stats only neccecary for players and enemies 
-		int HP;
-		int MP;
-		int experience; // current experience 
-		int next_level; // when experience > next_level:  stats will be updated
-		int level;
-		int attributes[6]; // 0: STR, 1: END, 2: DEX, 3: WIS, 4: INT, 5: CHR
+		// Character and enemy stats
+		int HP = 100;
+		int MP = 50;
+
+		int maxHP = 100;
+		int maxMP = 50;
+
+		int experience = 0;
+		int next_level = 100;
+		int level = 1;
+
+		int attributes[6] = { 1, 1, 1, 1, 1, 1 };
+
 		/*
 		STR: affects damage dealt
 		END: affects damage recieved 

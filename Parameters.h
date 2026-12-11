@@ -47,6 +47,8 @@ struct Parameters {
 
     static bool recruitHero(Hero hero);
 
+    static NPC& getHeroNPC(Hero hero);
+
     enum class QuestStage
     {
         NotStarted,
@@ -61,8 +63,16 @@ struct Parameters {
     static bool fairyAway;
     static QuestStage knightQuest;
     static bool knightChallengeWon;
+    static bool knightResultPending;
 
     static bool wizardIntroductionComplete;
+
+    static bool wizardRelocated;
+    static bool wizardDefeated;
+    static bool wizardResultPending;
+
+    static sf::Vector2f wizardOriginalPosition;
+    static sf::Vector2f wizardBossPosition;
 
     static GameState gameState;
 

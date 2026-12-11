@@ -145,7 +145,7 @@
   <object id="4" name="KnightSpawn" x="1182.5" y="302" width="64" height="64"/>
   <object id="5" name="OrcSpawn" x="1617.5" y="1067" width="64" height="64"/>
   <object id="6" name="FairySpawn" x="385.833" y="1022.67" width="64" height="64"/>
-  <object id="7" name="WizardEnd" x="1760" y="128.5" width="64" height="64"/>
+  <object id="7" name="WizardBossSpawn" x="1760" y="128.5" width="64" height="64"/>
   <object id="101" name="toForest" x="1856" y="157" width="64" height="71.5"/>
   <object id="104" name="toHouse" x="192.667" y="148" width="64" height="12"/>
   <object id="105" name="shop" x="750.667" y="369.333" width="64" height="64"/>

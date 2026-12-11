@@ -43,9 +43,6 @@ void Player::update(const float& dt) {
         row = 1;
     }
 
-    if (sf::Keyboard::isKeyPressed(controls[8])) { // DEBUGGER COMMAND TO ENTER COMBAT MUST BE DELETED
-        std::cout << "TEST COMAND TO START COMBAT   ";
-    }
 
     for (const auto& rect : Parameters::collisionRects)
     {
@@ -95,27 +92,37 @@ void Player::selectCharacter(int character)
         // Skoch
         setTexture(Parameters::orcTexture);
         setScale(1.5f, 1.25f);
+        loadStats("orc");
         break;
 
     case 1:
         // Davequavious
         setTexture(Parameters::davequaviousTexture);
         setScale(1.f, 1.f);
+        loadStats("davequavious");
         break;
 
     case 2:
         // Fairy
         setTexture(Parameters::elfTexture);
         setScale(1.5f, 1.25f);
+        loadStats("elf");
         break;
 
     case 3:
         // Dark Elf
         setTexture(Parameters::knightTexture);
         setScale(1.5f, 1.25f);
+        loadStats("knight");
         break;
 
     default:
         return;
     }
+    std::cout << "\nSelected hero stats:" << std::endl;
+    std::cout << "HP: " << getHP() << std::endl;
+    std::cout << "MP: " << getMP() << std::endl;
+    std::cout << "STR: " << getAttribute(0) << std::endl;
+    std::cout << "END: " << getAttribute(1) << std::endl;
+    std::cout << "DEX: " << getAttribute(2) << std::endl;
 }

@@ -80,8 +80,16 @@
         Parameters::QuestStage::NotStarted;
 
     bool Parameters::knightChallengeWon = false;
+    bool Parameters::knightResultPending = false;
 
     bool Parameters::wizardIntroductionComplete = false;
+
+    bool Parameters::wizardRelocated = false;
+    bool Parameters::wizardDefeated = false;
+    bool Parameters::wizardResultPending = false;
+
+    sf::Vector2f Parameters::wizardOriginalPosition;
+    sf::Vector2f Parameters::wizardBossPosition;
 
     //TEST PARAMETERS FOR FEATURE/COMBAT, CHECK FOR OBSOLETE VALUES BEFORE SUBMISSION vvv
     bool Parameters::STARTCOMBAT = false;
@@ -178,4 +186,30 @@
         gold += 100;
 
         return true;
+    }
+
+    NPC& Parameters::getHeroNPC(Hero hero)
+    {
+        if (hero == selectedHero)
+        {
+            return player;
+        }
+
+        switch (hero)
+        {
+        case Hero::Tank:
+            return orc;
+
+        case Hero::Engineer:
+            return davequavious;
+
+        case Hero::Mage:
+            return elf;
+
+        case Hero::Knight:
+            return knight;
+
+        default:
+            return player;
+        }
     }

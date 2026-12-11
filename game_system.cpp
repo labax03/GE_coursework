@@ -4,6 +4,8 @@
 #include <tmxlite/ObjectGroup.hpp>
 #include <vector>
 #include <sstream>
+#include <algorithm>
+#include <cmath>
 #include "Parameters.h"
 #include "game_system.h"
 #include "NPC.h"
@@ -12,8 +14,6 @@
 #include "Dialogue.h"
 #include "Party.h"
 #include "Inventory.h"
-
-/// <summary>/// /// </summary>
 
 void GameSystems::init() {
 
@@ -81,8 +81,6 @@ void GameSystems::init() {
     Parameters::elfTexture.setSmooth(false);
     Parameters::knightTexture.setSmooth(false);
 
-    // Create player sprite
-
     // scale up every charcter apart from davequavious and shlur
     Parameters::elf.setScale(1.25f, 1.25f);
     Parameters::orc.setScale(1.25f, 1.25f);
@@ -99,7 +97,36 @@ void GameSystems::init() {
     );
 }
 
+static void updateWizardPosition()
+{
+    if (Parameters::currentMap !=
+        Parameters::MapType::Village)
+    {
+        return;
+    }
+
+    if (Parameters::wizardRelocated)
+    {
+        return;
+    }
+
+    if (Parameters::party.isFull())
+    {
+        Parameters::wizard.setPosition(
+            Parameters::wizardBossPosition
+        );
+
+        Parameters::wizardRelocated = true;
+
+        std::cout
+            << "The Wizard has moved to the edge of town."
+            << std::endl;
+    }
+}
+
 void GameSystems::update(float dt) {
+
+    updateWizardPosition();
 
     Parameters::davequavious.update(dt);
     Parameters::player.update(dt);
@@ -184,7 +211,10 @@ void GameSystems::render(sf::RenderWindow& window)
             window.draw(Parameters::knight);
         }
 
-        window.draw(Parameters::wizard);
+        if (!Parameters::wizardDefeated)
+        {
+            window.draw(Parameters::wizard);
+        }
     }
 
     if (Parameters::currentMap ==
@@ -305,105 +335,24 @@ void GameSystems::render(sf::RenderWindow& window)
 
 void updateMapBoundaries()
 {
-	Parameters::boundaryRects.clear();
+    Parameters::boundaryRects.clear();
 
-	float mapWidth = Parameters::villageMap.getTileCount().x*
-		Parameters::villageMap.getTileSize().x;
+    float mapWidth = Parameters::villageMap.getTileCount().x *
+        Parameters::villageMap.getTileSize().x;
 
-	float mapHeight = Parameters::villageMap.getTileCount().y*
-		Parameters::villageMap.getTileSize().y;
+    float mapHeight = Parameters::villageMap.getTileCount().y *
+        Parameters::villageMap.getTileSize().y;
 
-	float thickness = 100.f; // thickness of the collision boundaries
+    float thickness = 100.f; // thickness of the collision boundaries
 
-	// Left boundary
-	Parameters::boundaryRects.emplace_back(-thickness, 0.f, thickness, mapHeight);
-	// Right boundary
-	Parameters::boundaryRects.emplace_back(mapWidth, 0.f, thickness, mapHeight);
-	// Top boundary
-	Parameters::boundaryRects.emplace_back(0.f, -thickness, mapWidth, thickness);
-	// Bottom boundary
-	Parameters::boundaryRects.emplace_back(0.f, mapHeight, mapWidth, thickness);
-}
-
-void loadForestMap()
-{
-    Parameters::collisionRects.clear();
-    Parameters::shopRect = sf::FloatRect();
-
-    Parameters::villageMap.load(
-        "Debug/res/forest_map/forest_map.tmx");
-    updateMapBoundaries();
-
-    Parameters::backgroundTexture.loadFromFile(
-        "Debug/res/forest_map/forest_background.png");
-    
-    Parameters::foregroundTexture.loadFromFile(
-        "Debug/res/forest_map/forest_foreground.png");
-
-    Parameters::backgroundSprite.setTexture(
-        Parameters::backgroundTexture, true);
-
-    Parameters::foregroundSprite.setTexture(
-        Parameters::foregroundTexture, true);
-
-    Parameters::currentMap =
-        Parameters::MapType::Forest;
-
-    // load spawns
-    for (const auto& layer : Parameters::villageMap.getLayers())
-    {
-        if (layer->getName() == "spawns")
-        {
-            auto* objectLayer =
-                dynamic_cast<tmx::ObjectGroup*>(layer.get());
-
-            if (!objectLayer)
-                continue;
-
-            for (const auto& object : objectLayer->getObjects())
-            {
-                if (object.getName() == "forestSpawn")
-                {
-                    Parameters::player.setPosition(
-                        object.getPosition().x,
-                        object.getPosition().y
-                    );
-                }
-
-                if (object.getName() == "toVillage")
-                {
-                    Parameters::toVillageRect =
-                    {
-                        object.getPosition().x,
-                        object.getPosition().y,
-                        object.getAABB().width,
-                        object.getAABB().height
-                    };
-                }
-            }
-        }
-    }
-    for (const auto& layer : Parameters::villageMap.getLayers())
-    {
-        if (layer->getName() == "collisions")
-        {
-            auto* objectLayer =
-                dynamic_cast<tmx::ObjectGroup*>(layer.get());
-
-            if (!objectLayer)
-                continue;
-
-            for (const auto& object : objectLayer->getObjects())
-            {
-                Parameters::collisionRects.emplace_back(
-                    object.getPosition().x,
-                    object.getPosition().y,
-                    object.getAABB().width,
-                    object.getAABB().height
-                );
-            }
-        }
-    }
+    // Left boundary
+    Parameters::boundaryRects.emplace_back(-thickness, 0.f, thickness, mapHeight);
+    // Right boundary
+    Parameters::boundaryRects.emplace_back(mapWidth, 0.f, thickness, mapHeight);
+    // Top boundary
+    Parameters::boundaryRects.emplace_back(0.f, -thickness, mapWidth, thickness);
+    // Bottom boundary
+    Parameters::boundaryRects.emplace_back(0.f, mapHeight, mapWidth, thickness);
 }
 
 void loadHouseMap()
@@ -417,13 +366,12 @@ void loadHouseMap()
     Parameters::backgroundTexture.loadFromFile(
         "Debug/res/Village_map/brandy_house/brandy_house.png");
 
-	//Reset background sprite to match house dimensions
+    //Reset background sprite to match house dimensions
     Parameters::backgroundSprite.setTexture(
         Parameters::backgroundTexture, true);
 
     Parameters::currentMap =
         Parameters::MapType::House;
-
 
     for (const auto& layer : Parameters::villageMap.getLayers())
     {
@@ -539,16 +487,6 @@ void loadVillageMap()
                     );
                 }
 
-                if (object.getName() == "toForest")
-                {
-                    Parameters::toForestRect =
-                    {
-                        object.getPosition().x,
-                        object.getPosition().y,
-                        object.getAABB().width,
-                        object.getAABB().height
-                    };
-                }
                 if (object.getName() == "toHouse")
                 {
                     Parameters::toHouseRect =
@@ -594,6 +532,7 @@ void loadVillageMap()
         }
     }
 }
+// Retained for compatibility with game_system.h.
 void GameSystems::COMBAT() {
 }
 static bool isNearShop()
@@ -632,8 +571,11 @@ static NPC* findNearbyNPC()
             }
         };
 
-    // Wizard is always available
-    checkNPC(Parameters::wizard);
+    // Wizard is available until defeated
+    if (!Parameters::wizardDefeated)
+    {
+        checkNPC(Parameters::wizard);
+    }
 
     // Only check heroes who have not joined the party
     if (!Parameters::party.hasMember(
@@ -701,41 +643,75 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
     // WIZARD
     if (npc == &Parameters::wizard)
     {
-        if (!dialogue.loadFromFile(
-            "Debug/res/dialogue/wizard_dialogue.txt",
-            "Wizard"))
+        if (Parameters::party.isFull() &&
+            Parameters::wizardRelocated)
         {
-            return false;
-        }
+            // Final boss dialogue
+            if (!dialogue.loadFromFile(
+                "Debug/res/dialogue/wizard_betrayal.txt",
+                "Wizard"))
+            {
+                return false;
+            }
 
-        dialogue.insertLine(4, heroName, "Huh?");
-        dialogue.insertLine(10, heroName, "Sure!");
-        dialogue.insertLine(13, heroName, heroName);
-
-        if (Parameters::wizardIntroductionComplete)
-        {
-            dialogue.limitLines(1);
-
-            dialogue.replaceLine(
-                0,
-                "Wizard",
-                "Meet me at the edge of town when you're ready!"
+            dialogue.insertLine(
+                1,
+                heroName,
+                "We're all here. What happens now?"
             );
-        }
 
-        if (Parameters::selectedHero ==
-            Parameters::Hero::Engineer)
-        {
-            dialogue.replaceLine(
-                14, "Wizard", "Bruh. Whatever...");
+            dialogue.insertLine(
+                4,
+                heroName,
+                "What are you talking about?"
+            );
+
+            dialogue.insertLine(
+                6,
+                heroName,
+                "We won't let you get away with this!"
+            );
         }
         else
         {
-            dialogue.replaceLine(
-                14,
-                "Wizard",
-                heroName + "! What a marvellous name!"
-            );
+            // Original introduction dialogue
+            if (!dialogue.loadFromFile(
+                "Debug/res/dialogue/wizard_dialogue.txt",
+                "Wizard"))
+            {
+                return false;
+            }
+
+            dialogue.insertLine(4, heroName, "Huh?");
+            dialogue.insertLine(10, heroName, "Sure!");
+            dialogue.insertLine(13, heroName, heroName);
+
+            if (Parameters::wizardIntroductionComplete)
+            {
+                dialogue.limitLines(1);
+
+                dialogue.replaceLine(
+                    0,
+                    "Wizard",
+                    "Meet me at the edge of town when "
+                    "you've gathered everyone!"
+                );
+            }
+            else if (Parameters::selectedHero ==
+                Parameters::Hero::Engineer)
+            {
+                dialogue.replaceLine(
+                    14, "Wizard", "Bruh. Whatever..."
+                );
+            }
+            else
+            {
+                dialogue.replaceLine(
+                    14,
+                    "Wizard",
+                    heroName + "! What a marvellous name!"
+                );
+            }
         }
     }
 
@@ -894,7 +870,7 @@ static bool startNPCDialogue(Dialogue& dialogue, NPC* npc)
             heroName,
             "Wow it worked! What did you put in this? It could help me on my journey."
         );
-}
+    }
 
     // DARK ELF
     else if (npc == &Parameters::knight)
@@ -1067,8 +1043,6 @@ static void completeNPCConversation(NPC* npc)
 int main()
 {
 
-    int row = 4; // row 4 contains the idle sprite animations 
-
     sf::RenderWindow window(
         sf::VideoMode::getDesktopMode(),
         "ScorchQuest",
@@ -1093,10 +1067,9 @@ int main()
     sf::View camera;
     camera.setSize(1024.f, 576.f);
     camera.setCenter(Parameters::player.getPosition());
-   // camera.zoom(0.75f);
 
     window.setView(camera);
-    combat TEST(window);    ///////////// TEST 
+    combat battle(window);
 
     TitleMenu titleMenu(window);
     PauseMenu pauseMenu(window);
@@ -1126,16 +1099,6 @@ int main()
                         object.getPosition().x,
                         object.getPosition().y
                     );
-                }
-                if (object.getName() == "toForest")
-                {
-                    Parameters::toForestRect =
-                    {
-                        object.getPosition().x,
-                        object.getPosition().y,
-                        object.getAABB().width,
-                        object.getAABB().height
-                    };
                 }
                 if (object.getName() == "toVillage")
                 {
@@ -1199,10 +1162,24 @@ int main()
                 }
                 if (object.getName() == "WizardSpawn")
                 {
+                    Parameters::wizardOriginalPosition =
+                        sf::Vector2f(
+                            object.getPosition().x,
+                            object.getPosition().y
+                        );
+
                     Parameters::wizard.setPosition(
-                        object.getPosition().x,
-                        object.getPosition().y
+                        Parameters::wizardOriginalPosition
                     );
+                }
+
+                if (object.getName() == "WizardBossSpawn")
+                {
+                    Parameters::wizardBossPosition =
+                        sf::Vector2f(
+                            object.getPosition().x,
+                            object.getPosition().y
+                        );
                 }
                 if (object.getName() == "BrandySpawn")
                 {
@@ -1245,8 +1222,8 @@ int main()
             }
         }
     }
-    
-	//Initalise map collision boundaries
+
+    //Initalise map collision boundaries
     updateMapBoundaries();
 
     while (window.isOpen())
@@ -1267,7 +1244,7 @@ int main()
             {
                 titleMenu.handleEvent(event);
 
-				//Enter gameplay if player has selected new game or load game
+                //Enter gameplay if player has selected new game or load game
                 if (titleMenu.shouldStartGame())
                 {
                     titleMenu.reset();
@@ -1288,15 +1265,30 @@ int main()
                         Parameters::QuestStage::NotStarted;
 
                     Parameters::knightChallengeWon = false;
+                    Parameters::knightResultPending = false;
+                    Parameters::STARTCOMBAT = false;
 
                     Parameters::wizardIntroductionComplete = false;
+
+                    Parameters::wizardRelocated = false;
+
+                    Parameters::wizardDefeated = false;
+                    Parameters::wizardResultPending = false;
+
+                    Parameters::wizard.restoreStats();
+
+                    loadVillageMap();
+
+                    Parameters::wizard.setPosition(
+                        Parameters::wizardOriginalPosition
+                    );
 
                     activeDialogueNPC = nullptr;
 
                     Parameters::gameState =
-                    Parameters::GameState::CharacterSelection;
+                        Parameters::GameState::CharacterSelection;
                 }
-				continue; // Skip the rest of the loop if title screen is active
+                continue; // Skip the rest of the loop if title screen is active
             }
 
             if (Parameters::gameState ==
@@ -1336,16 +1328,67 @@ int main()
                         // Return to exploration when dialogue finishes
                         if (!dialogue.isActive())
                         {
+                            if (Parameters::wizardDefeated)
+                            {
+                                activeDialogueNPC = nullptr;
+
+                                Parameters::dialogueOpen = false;
+                                Parameters::dialogueText.clear();
+                                Parameters::dialogueSpeaker.clear();
+
+                                titleMenu.reset();
+
+                                Parameters::gameState =
+                                    Parameters::GameState::Title;
+
+                                continue;
+                            }
+
+                            bool startKnightBattle =
+                                activeDialogueNPC == &Parameters::knight &&
+                                Parameters::selectedHero != Parameters::Hero::Knight &&
+                                (
+                                    Parameters::knightQuest ==
+                                    Parameters::QuestStage::NotStarted ||
+                                    Parameters::knightQuest ==
+                                    Parameters::QuestStage::InProgress
+                                    );
+
+                            bool startWizardBattle =
+                                activeDialogueNPC == &Parameters::wizard &&
+                                Parameters::party.isFull() &&
+                                Parameters::wizardRelocated;
+
                             completeNPCConversation(activeDialogueNPC);
 
                             activeDialogueNPC = nullptr;
 
                             Parameters::gameState =
                                 Parameters::GameState::Exploration;
+
+                            // Knight practice battle
+                            if (startKnightBattle)
+                            {
+                                battle.startBattle(
+                                    combat::BattleType::KnightPractice
+                                );
+                            }
+
+                            // Wizard final boss battle
+                            else if (startWizardBattle)
+                            {
+                                battle.startBattle(
+                                    combat::BattleType::WizardBoss
+                                );
+                            }
                         }
                     }
                     else if (event.key.code == sf::Keyboard::Escape)
                     {
+                        if (Parameters::wizardDefeated)
+                        {
+                            continue;
+                        }
                         if (activeDialogueNPC == &Parameters::elf)
                         {
                             Parameters::fairyAway = false;
@@ -1389,7 +1432,6 @@ int main()
                 event.key.code == sf::Keyboard::Escape &&
                 !Parameters::STARTCOMBAT)
 
-
             {
                 if (Parameters::gameState ==
                     Parameters::GameState::Pause)
@@ -1428,19 +1470,70 @@ int main()
                     pauseMenu.handleEvent(event);
                 }
 
-                else if (event.key.code == sf::Keyboard::T) {
-                    Parameters::STARTCOMBAT = !Parameters::STARTCOMBAT; // TEST FOR COMBAT ENCOUNTERS 
-                }
                 else if (Parameters::STARTCOMBAT) {
-                    TEST.handleEvent(event);
+                    battle.handleEvent(event);
 
                 }
             }
         }
 
-
         static sf::Clock clock;
         const float dt = clock.restart().asSeconds();
+
+        if (Parameters::knightResultPending &&
+            !Parameters::STARTCOMBAT)
+        {
+            Parameters::knightResultPending = false;
+
+            if (startNPCDialogue(
+                dialogue,
+                &Parameters::knight))
+            {
+                activeDialogueNPC = &Parameters::knight;
+            }
+        }
+
+        if (Parameters::wizardResultPending &&
+            !Parameters::STARTCOMBAT)
+        {
+            Parameters::wizardResultPending = false;
+
+            if (Parameters::wizardDefeated)
+            {
+                if (dialogue.loadFromFile(
+                    "Debug/res/dialogue/ending_dialogue.txt",
+                    ""))
+                {
+                    dialogue.start();
+
+                    activeDialogueNPC = nullptr;
+
+                    Parameters::dialogueOpen = dialogue.isActive();
+
+                    Parameters::dialogueText =
+                        dialogue.getVisibleLine();
+
+                    Parameters::dialogueSpeaker =
+                        dialogue.getCurrentSpeaker();
+
+                    Parameters::gameState =
+                        Parameters::GameState::Dialogue;
+                }
+                else
+                {
+                    std::cout << "Failed to load ending dialogue."
+                        << std::endl;
+
+                    Parameters::gameState =
+                        Parameters::GameState::Title;
+                }
+            }
+            else
+            {
+                Parameters::gameState =
+                    Parameters::GameState::Exploration;
+            }
+        }
 
         if (Parameters::gameState ==
             Parameters::GameState::Title)
@@ -1451,7 +1544,7 @@ int main()
             titleMenu.render();
             window.display();
 
-			continue; // Skip the rest of the loop if title screen is active
+            continue; // Skip the rest of the loop if title screen is active
         }
 
         if (Parameters::gameState ==
@@ -1483,7 +1576,7 @@ int main()
         //Update game systems based on pause state
         if (Parameters::STARTCOMBAT)
         {
-            TEST.update(dt);
+            battle.update(dt);
         }
         else
         {
@@ -1524,8 +1617,6 @@ int main()
         case Parameters::MapType::Village:
 
             if (Parameters::player.getGlobalBounds()
-                .intersects(Parameters::toForestRect) ||
-                Parameters::player.getGlobalBounds()
                 .intersects(Parameters::toHouseRect))
             {
                 Parameters::showInteract = true;
@@ -1533,7 +1624,6 @@ int main()
 
             break;
 
-        case Parameters::MapType::Forest:
         case Parameters::MapType::House:
 
             if (Parameters::player.getGlobalBounds()
@@ -1547,7 +1637,6 @@ int main()
         default:
             break;
         }
-
 
         if (Parameters::gameState == Parameters::GameState::Exploration &&
             !Parameters::STARTCOMBAT &&
@@ -1579,28 +1668,6 @@ int main()
                 Parameters::GameState::Exploration)
             {
 
-                // Village -> Forest
-                if (Parameters::currentMap ==
-                    Parameters::MapType::Village)
-                {
-                    if (Parameters::player.getGlobalBounds()
-                        .intersects(Parameters::toForestRect))
-                    {
-                        loadForestMap();
-                    }
-                }
-
-                // Forest -> Village
-                if (Parameters::currentMap ==
-                    Parameters::MapType::Forest)
-                {
-                    if (Parameters::player.getGlobalBounds()
-                        .intersects(Parameters::toVillageRect))
-                    {
-                        loadVillageMap();
-                    }
-                }
-
                 // Village -> House
                 if (Parameters::currentMap ==
                     Parameters::MapType::Village)
@@ -1624,62 +1691,62 @@ int main()
 
             }
         }
-		//Get current map dimensions
-		float mapWidth = Parameters::villageMap.getTileCount().x *
-			Parameters::villageMap.getTileSize().x;
+        //Get current map dimensions
+        float mapWidth = Parameters::villageMap.getTileCount().x *
+            Parameters::villageMap.getTileSize().x;
 
-		float mapHeight = Parameters::villageMap.getTileCount().y *
-			Parameters::villageMap.getTileSize().y; 
+        float mapHeight = Parameters::villageMap.getTileCount().y *
+            Parameters::villageMap.getTileSize().y;
 
-		//Adjust camera zoom based on map size
-		if (Parameters::currentMap == Parameters::MapType::House)
-		{
-			camera.setSize(1024.f, 576.f);
-			camera.zoom(0.5f);
-		}
-		else
-		{
-			camera.setSize(1024.f, 576.f);
-			camera.zoom(0.75f);
-		}
+        //Adjust camera zoom based on map size
+        if (Parameters::currentMap == Parameters::MapType::House)
+        {
+            camera.setSize(1024.f, 576.f);
+            camera.zoom(0.5f);
+        }
+        else
+        {
+            camera.setSize(1024.f, 576.f);
+            camera.zoom(0.75f);
+        }
 
-		//Camera boundaries
-		float halfViewWidth = camera.getSize().x / 2.f;
-		float halfViewHeight = camera.getSize().y / 2.f;
+        //Camera boundaries
+        float halfViewWidth = camera.getSize().x / 2.f;
+        float halfViewHeight = camera.getSize().y / 2.f;
 
-		float minX = halfViewWidth;
-		float maxX = mapWidth - halfViewWidth;
+        float minX = halfViewWidth;
+        float maxX = mapWidth - halfViewWidth;
 
-		float minY = halfViewHeight;
-		float maxY = mapHeight - halfViewHeight;
+        float minY = halfViewHeight;
+        float maxY = mapHeight - halfViewHeight;
 
         sf::Vector2f cameraPosition =
             Parameters::player.getPosition();
 
-		// Clamp camera position to map boundaries
+        // Clamp camera position to map boundaries
         if (mapWidth < camera.getSize().x)
         {
-			cameraPosition.x = mapWidth / 2.f;
+            cameraPosition.x = mapWidth / 2.f;
         }
-        
+
         else
 
         {
-			cameraPosition.x = std::max(minX, 
+            cameraPosition.x = std::max(minX,
                 std::min(cameraPosition.x, maxX));
         }
 
-		//Deal with maps smaller than the camera height
+        //Deal with maps smaller than the camera height
         if (mapHeight < camera.getSize().y)
         {
             cameraPosition.y = mapHeight / 2.f;
         }
 
-		else
+        else
 
-		{
-			cameraPosition.y = std::max(minY,
-				std::min(cameraPosition.y, maxY));
+        {
+            cameraPosition.y = std::max(minY,
+                std::min(cameraPosition.y, maxY));
         }
         camera.setCenter(cameraPosition);
 
@@ -1691,7 +1758,7 @@ int main()
             GameSystems::render(window);
         }
         else {
-            TEST.render();
+            battle.render();
         }
 
         if (Parameters::gameState ==

@@ -22,16 +22,7 @@ NPC::NPC(std::string filepath) : Sprite() {
         row = 0;
     }
 
-    std::string readStats;
-    std::ifstream EnemyFile("Debug/res/" + filepath + ".txt");
-
-    for (int i = 0; getline(EnemyFile, readStats); i++) {
-        std::cout << "HELLO ///" + readStats; 
-        //HP = readStats;
-        
-        
-    }
-    EnemyFile.close();
+    loadStats(filepath);
 };
 
 void NPC::update(const float& dt) {
@@ -60,12 +51,23 @@ int NPC::attack() { // function that uses entities stats to calculate damage
     return damage;
 }
 
-void NPC::recieveAttack(int damage) {
+void NPC::recieveAttack(int damage)
+{
     damage = static_cast<int>(
         damage - (0.1 * attributes[1]) + rand() % 10
         );
 
+    if (damage < 0)
+    {
+        damage = 0;
+    }
+
     HP -= damage;
+
+    if (HP < 0)
+    {
+        HP = 0;
+    }
 }
 
 void NPC::levelUp() { // function that updates player stats on level up, if experience is high enough
@@ -81,3 +83,88 @@ void NPC::levelUp() { // function that updates player stats on level up, if expe
 }
 
 NPC::~NPC() = default;
+
+bool NPC::loadStats(const std::string& filepath)
+{
+    std::ifstream statsFile(
+        "Debug/res/" + filepath + ".txt"
+    );
+
+    if (!statsFile.is_open())
+    {
+        return false;
+    }
+
+    int values[8];
+
+    for (int i = 0; i < 8; i++)
+    {
+        if (!(statsFile >> values[i]))
+        {
+            return false;
+        }
+    }
+
+    if (values[0] <= 0 || values[1] < 0)
+    {
+        return false;
+    }
+
+    maxHP = values[0];
+    maxMP = values[1];
+
+    HP = maxHP;
+    MP = maxMP;
+
+    for (int i = 0; i < 6; i++)
+    {
+        attributes[i] = values[i + 2];
+    }
+
+    experience = 0;
+    next_level = 100;
+    level = 1;
+
+    return true;
+}
+
+int NPC::getHP() const
+{
+    return HP;
+}
+
+int NPC::getMP() const
+{
+    return MP;
+}
+
+int NPC::getMaxHP() const
+{
+    return maxHP;
+}
+
+int NPC::getMaxMP() const
+{
+    return maxMP;
+}
+
+int NPC::getAttribute(int index) const
+{
+    if (index < 0 || index >= 6)
+    {
+        return 0;
+    }
+
+    return attributes[index];
+}
+
+bool NPC::isAlive() const
+{
+    return HP > 0;
+}
+
+void NPC::restoreStats()
+{
+    HP = maxHP;
+    MP = maxMP;
+}

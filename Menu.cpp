@@ -555,6 +555,12 @@ void CharacterMenu::handleEvent(const sf::Event& event)
 
 			Parameters::player.selectCharacter(pointerPosition);
 
+			Parameters::orc.loadStats("orc");
+			Parameters::davequavious.loadStats("davequavious");
+			Parameters::elf.loadStats("elf");
+			Parameters::knight.loadStats("knight");
+			Parameters::wizard.loadStats("wizard");
+
 			// Initialise the party with the selected hero
 			Parameters::party.initialise(Parameters::selectedHero);
 			Parameters::inventory.reset();
